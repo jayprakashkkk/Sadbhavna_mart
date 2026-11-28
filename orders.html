@@ -33,32 +33,39 @@ body{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:15px;
-  margin-bottom:24px;
+  gap:10px;
+  margin-bottom:20px;
 }
 .header-left{
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:12px;
+  min-width:0;
 }
 .header a{
   color:#00ff99;
-  font-size:24px;
+  font-size:22px;
   text-decoration:none;
+  flex-shrink:0;
 }
 .header h1{
-  font-size:28px;
+  font-size:clamp(20px, 5vw, 28px);
   color:#00ff99;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
 }
 .clear-btn{
   border:1px solid rgba(255,59,59,0.45);
   background:rgba(255,59,59,0.12);
   color:#ff6b6b;
-  padding:8px 14px;
+  padding:8px 12px;
   border-radius:12px;
-  font-size:13px;
+  font-size:12.5px;
   font-weight:bold;
   cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 .orders{
   width:100%;

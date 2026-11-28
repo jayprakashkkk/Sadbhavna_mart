@@ -76,20 +76,26 @@ border-bottom:1px solid rgba(255,255,255,0.08);
 display:flex;
 justify-content:space-between;
 align-items:center;
+gap:10px;
 margin-bottom:10px;
 }
 
 .top-bar h1{
 color:#00ff99;
-font-size:20px;
+font-size:clamp(17px, 4.4vw, 24px);
 letter-spacing:-0.3px;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+min-width:0;
 }
 
 .top-icons{
 display:flex;
 align-items:center;
-gap:16px;
-font-size:20px;
+gap:10px;
+font-size:19px;
+flex-shrink:0;
 }
 
 .top-icons i{
@@ -100,13 +106,18 @@ cursor:pointer;
 .notification-icon{
 position:relative;
 cursor:pointer;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+width:32px;
+height:32px;
 }
 
 #notification-badge,
 #cart-badge{
 position:absolute;
-top:-8px;
-right:-9px;
+top:-4px;
+right:-5px;
 background:#ef4444;
 color:white;
 font-size:10.5px;
@@ -118,6 +129,7 @@ align-items:center;
 justify-content:center;
 padding:0 5px;
 border-radius:999px;
+line-height:1;
 }
 
 #notification-badge{
@@ -437,10 +449,26 @@ margin:12px 0;
 .receipt-items p{
 font-size:13px;
 color:#cbd5e1;
-margin:4px 0;
+margin:6px 0;
 display:flex;
 justify-content:space-between;
-gap:10px;
+align-items:flex-start;
+gap:12px;
+line-height:1.4;
+}
+.receipt-meta p span:first-child,
+.receipt-items p span:first-child{
+color:#94a3b8;
+flex:1;
+min-width:0;
+word-break:break-word;
+}
+.receipt-meta p span:last-child,
+.receipt-items p span:last-child{
+text-align:right;
+flex-shrink:0;
+font-weight:600;
+color:#f8fafc;
 }
 .receipt-total{
 display:flex;
@@ -969,12 +997,13 @@ white-space:nowrap;
 position:fixed;
 left:12px;
 right:12px;
-bottom:84px;
+bottom:calc(84px + env(safe-area-inset-bottom, 0px));
 z-index:950;
 display:none;
 align-items:center;
 justify-content:space-between;
-padding:12px 16px;
+gap:10px;
+padding:13px 16px;
 border-radius:14px;
 background:linear-gradient(90deg,#00ff99,#22d3ee);
 color:#000;
@@ -982,6 +1011,19 @@ font-weight:800;
 font-size:14px;
 box-shadow:0 8px 25px rgba(0,255,153,0.3);
 cursor:pointer;
+}
+#floatingCartText{
+display:inline-flex;
+align-items:center;
+gap:6px;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+min-width:0;
+}
+#floatingCartBar > span:last-child{
+white-space:nowrap;
+flex-shrink:0;
 }
 
 #floatingCartBar.active{
@@ -1115,83 +1157,107 @@ position:fixed;
 top:0;
 right:-100%;
 width:100%;
-max-width:450px;
+max-width:460px;
 height:100%;
-background:#111827;
-transition:0.3s;
+background:#0f172a;
+border-left:1px solid rgba(0,255,153,0.18);
+box-shadow:-12px 0 40px rgba(0,0,0,0.55);
+transition:0.3s cubic-bezier(0.22,1,0.36,1);
 z-index:1000;
-padding:20px;
-overflow:auto;
+padding:20px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+overflow-y:auto;
+overflow-x:hidden;
 }
 
 .cart-popup.active{
 right:0;
 }
 
+.cart-content{
+width:100%;
+max-width:100%;
+}
+
 .cart-content h2{
 color:#00ff99;
-margin-bottom:20px;
+margin-bottom:16px;
 text-align:center;
+font-size:20px;
 }
 
 .cart-item{
 display:flex;
 justify-content:space-between;
 align-items:center;
+gap:10px;
 padding:12px;
 background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.08);
 border-radius:14px;
-margin-bottom:15px;
+margin-bottom:12px;
 }
 
 .cart-controls{
 display:flex;
 align-items:center;
-gap:10px;
+gap:8px;
+flex-shrink:0;
 }
 
 .cart-controls button{
 border:none;
-padding:8px 14px;
-border-radius:10px;
-font-size:18px;
+width:32px;
+height:32px;
+padding:0;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+border-radius:9px;
+font-size:17px;
 font-weight:bold;
 cursor:pointer;
+}
+
+.cart-controls span{
+min-width:20px;
+text-align:center;
+font-weight:800;
+font-size:14px;
 }
 
 .order-btn{
 width:100%;
-margin-top:15px;
-padding:15px;
+margin-top:14px;
+padding:14px 16px;
 border:none;
-border-radius:14px;
-font-size:20px;
-font-weight:bold;
+border-radius:13px;
+font-size:16px;
+font-weight:800;
 cursor:pointer;
 background:#00ff99;
-color:black;
+color:#022c22;
 }
 
 .close-btn{
 width:100%;
-padding:15px;
-margin-top:12px;
+padding:13px 16px;
+margin-top:10px;
 border:none;
-border-radius:14px;
-background:red;
+border-radius:13px;
+background:#ef4444;
 color:white;
-font-size:18px;
-font-weight:bold;
+font-size:15px;
+font-weight:700;
 cursor:pointer;
 }
 
 .order-input{
 width:100%;
-padding:15px;
-margin-bottom:15px;
-border:none;
-border-radius:14px;
-background:rgba(255,255,255,0.08);
+padding:13px 14px;
+margin-bottom:12px;
+border:1px solid rgba(255,255,255,0.12);
+border-radius:12px;
+background:rgba(255,255,255,0.07);
 color:white;
 font-size:16px;
 outline:none;
@@ -2556,17 +2622,18 @@ html += `
 
 <div class="cart-item">
 
-<div style="width:100%;">
+<div style="width:100%;min-width:0;">
 
 <div style="
 display:flex;
 justify-content:space-between;
 align-items:center;
+gap:10px;
 ">
 
-<div>
-  <div>${item}</div>
-  <div style="font-size:12px;color:#00ff99;">₹${getPrice(item)} × ${cart[item]} = ₹${lineTotal}</div>
+<div style="flex:1;min-width:0;">
+  <div style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item}</div>
+  <div style="font-size:12.5px;color:#00ff99;font-weight:700;margin-top:2px;">₹${getPrice(item)} × ${cart[item]} = ₹${lineTotal}</div>
 </div>
 
 <div class="cart-controls">
@@ -2589,18 +2656,18 @@ onclick="changeQty('${item}',1)">
 
 <div style="
 display:flex;
-gap:10px;
+gap:8px;
 margin-top:10px;
 ">
 
 <button class="close-btn"
 style="
-font-size:14px;
-padding:8px 12px;
+font-size:13px;
+padding:8px 10px;
 margin-top:0;
-width:auto;
+flex:1;
 background:#00ff99;
-color:black;
+color:#022c22;
 "
 onclick="moveToWishlist('${item}')">
 
@@ -2610,10 +2677,10 @@ onclick="moveToWishlist('${item}')">
 
 <button class="close-btn"
 style="
-font-size:14px;
-padding:8px 12px;
+font-size:13px;
+padding:8px 10px;
 margin-top:0;
-width:auto;
+flex:1;
 "
 onclick="removeCartItem('${item}')">
 
