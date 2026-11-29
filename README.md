@@ -57,9 +57,9 @@ Late-night study sessions, exam preparation, and hostel living often bring sudde
 - **⚡ Instant WhatsApp Checkout**: Converts the shopping cart into a structured, pre-formatted WhatsApp order message sent directly to the hostel inventory coordinator.
 - **📍 Room-Level Delivery Routing**: Native fields for hostel block and room numbers (`📍 Room 204`) ensure accurate delivery directly to the student's door.
 - **💳 Multi-Payment + Offline UPI QR & 1-Tap Pay (`qr.js`)**: Selecting `Online` checkout generates a crisp offline SVG UPI QR code (`upi://pay`), **1-Tap Pay (GPay/PhonePe/Paytm)** deep link, Copy UPI ID button, and optional UPI Ref field.
-- **🔁 Order Again ("Buy Again") & Reorder Last**: Automatically displays frequently ordered items at the top of the storefront with 1-tap `+ Add` and **Reorder Last** actions.
+- **🔁 Order Again ("Buy Again") & Reorder Last (Profile)**: Automatically displays frequently ordered items inside `profile.html` with 1-tap `+ Add` and **Reorder Last** actions.
 - **🔑 Store Owner Admin & GitHub → Cloudflare Auto-Deploy (`admin.html` + `store-config.json` + `/api/publish`)**: Standalone password-protected console (`/admin`, default password `2026`) with sticky **Save & Push Live** bar that commits `stock.json`, `store-config.json`, and uploaded product photos (`images/custom/`) directly to GitHub `main` so Cloudflare Pages auto-updates for all students.
-- **🌐 Bilingual English / हिंदी Mode (`i18n.js`)**: Instant `EN | हिं` switcher across Storefront, Categories, Profile, Checkout, Digital Receipt, Stock Alerts, and Bottom Navigation.
+- **🌐 Bilingual English / हिंदी Mode (`i18n.js`)**: Language switcher inside `profile.html` (`English` / `Hindi`) that translates Storefront, Categories, Profile, Checkout, Digital Receipt, Stock Alerts, and Bottom Navigation across all pages.
 - **🛒 Dynamic Cart & State Persistence**: Local storage powered cart keeps items intact even if the browser is closed or refreshed.
 - **📦 Order History Log**: Dedicated order tracking screen displays past orders, timestamp, items ordered, and total bills.
 - **💰 Live Pricing & Subtotal**: Every product displays its price (`₹`), calculates live item subtotals in the cart drawer & floating checkout bar, and includes the itemized total inside the WhatsApp order message.

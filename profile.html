@@ -208,6 +208,80 @@ body{
   font-size:11.5px;
   font-weight:800;
   padding:3px 9px;
+}
+.order-again-card{
+  display:none;
+  width:100%;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(56,189,248,0.28);
+  border-radius:20px;
+  padding:16px;
+  margin-bottom:16px;
+}
+.order-again-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+.order-again-head h2{
+  font-size:15.5px;
+  font-weight:800;
+  color:#38bdf8;
+}
+.reorder-last-btn{
+  border:1px solid rgba(56,189,248,0.45);
+  background:rgba(56,189,248,0.12);
+  color:#38bdf8;
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+.order-again-row{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding-bottom:4px;
+}
+.order-again-row::-webkit-scrollbar{display:none;}
+.reorder-card{
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border-radius:14px;
+  background:rgba(56,189,248,0.08);
+  border:1px solid rgba(56,189,248,0.25);
+  min-width:215px;
+}
+.reorder-card img{
+  width:42px;
+  height:42px;
+  border-radius:10px;
+  object-fit:contain;
+  background:#fff;
+  padding:3px;
+  flex-shrink:0;
+}
+.reorder-meta{flex:1;min-width:0;}
+.reorder-meta h4{font-size:13px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.reorder-meta span{font-size:11.5px;color:#94a3b8;}
+.reorder-add{
+  border:none;
+  background:#00ff99;
+  color:#022c22;
+  padding:6px 11px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+  flex-shrink:0;
+}
   border-radius:999px;
 }
 #languageSelect{
@@ -430,6 +504,14 @@ body{
       <div class="stat-lbl i18n" data-en="In Cart" data-hi="कार्ट में">In Cart</div>
     </a>
   </div>
+</div>
+
+<div class="order-again-card" id="orderAgainSection">
+  <div class="order-again-head">
+    <h2 class="i18n" data-en="🔁 Order Again" data-hi="🔁 दोबारा ऑर्डर करें">🔁 Order Again</h2>
+    <button class="reorder-last-btn i18n" data-en="🔁 Reorder Last" data-hi="🔁 पिछला ऑर्डर जोड़ें" onclick="reorderLastFromProfile()">🔁 Reorder Last</button>
+  </div>
+  <div class="order-again-row" id="orderAgainRow"></div>
 </div>
 
 <div class="profile-card">
@@ -696,10 +778,133 @@ function clearSavedData() {
   showToast("🗑️ Local app data cleared");
 }
 
+const PROFILE_CATALOG = {
+  "Parle G": { price: 10, img: "ParleG.jpg" },
+  "Tedhe Medhe": { price: 20, img: "Tedhe Medhe.webp" },
+  "Kurkure": { price: 20, img: "Kurkure.jpg" },
+  "Cup Maggi": { price: 50, img: "Cup Maggie.jpg" },
+  "Bourbon": { price: 30, img: "Bourbon.jpg" },
+  "Maggi Double Masala": { price: 28, img: "maggie.jpeg" },
+  "Milk": { price: 30, img: "Milk.png" },
+  "Nescafe Coffee": { price: 20, img: "Coffie.webp" },
+  "BRU Coffee": { price: 20, img: "Coffie2.jpg" },
+  "Chini": { price: 45, img: "Chini.jpeg" },
+  "Tata Tea": { price: 60, img: "Chaipatti1.jpg" },
+  "Red Label": { price: 65, img: "Chaipatti2.jpg" },
+  "Lays Classic": { price: 20, img: "images/lays-classic.jpg" },
+  "Oreo": { price: 30, img: "images/oreo.jpg" },
+  "Good Day": { price: 25, img: "images/good-day.jpg" },
+  "Dairy Milk": { price: 40, img: "images/dairy-milk.jpg" },
+  "Frooti": { price: 20, img: "images/frooti.jpg" },
+  "Coca-Cola": { price: 40, img: "images/coca-cola.jpg" },
+  "Yippee Noodles": { price: 25, img: "images/yippee-noodles.jpg" },
+  "Bread": { price: 40, img: "images/bread.jpg" },
+  "Linc Glycer Blue": { price: 10, img: "images/linc-glycer-blue.jpg" },
+  "Linc Glycer Black": { price: 10, img: "images/linc-glycer-black.jpg" },
+  "Pentonic Blue": { price: 10, img: "images/pentonic-blue.jpg" },
+  "Pentonic Black": { price: 10, img: "images/pentonic-black.jpg" },
+  "Pentonic B-RT": { price: 20, img: "images/pentonic-vrt.jpg" },
+  "Practical File (100p)": { price: 40, img: "images/practical-file-40.jpg" },
+  "Practical File (140p)": { price: 50, img: "images/practical-file-50.jpg" },
+  "Practical File (Hardcover)": { price: 60, img: "images/practical-file-60.jpg" }
+};
+try {
+  const customs = JSON.parse(localStorage.getItem("sadbhavna_custom_products") || "[]") || [];
+  const overrides = JSON.parse(localStorage.getItem("sadbhavna_price_overrides") || "{}") || {};
+  customs.forEach(p => {
+    if (p && p.name) PROFILE_CATALOG[p.name] = { price: Number(p.price) || 10, img: p.img || "ParleG.jpg" };
+  });
+  Object.keys(overrides).forEach(k => {
+    if (PROFILE_CATALOG[k] && Number(overrides[k]) > 0) PROFILE_CATALOG[k].price = Number(overrides[k]);
+  });
+} catch (e) {}
+
+function parseProfileOrderItems(itemsStr) {
+  const list = [];
+  String(itemsStr || "").split(",").forEach(part => {
+    const m = part.trim().match(/^(.+?)\s+x\s+(\d+)/i);
+    if (m) {
+      const name = m[1].trim();
+      const qty = parseInt(m[2], 10) || 1;
+      if (PROFILE_CATALOG[name]) list.push({ name, qty });
+    }
+  });
+  return list;
+}
+
+function renderProfileOrderAgain() {
+  const sec = document.getElementById("orderAgainSection");
+  const row = document.getElementById("orderAgainRow");
+  if (!sec || !row) return;
+  let orders = [], cart = {};
+  try { orders = JSON.parse(localStorage.getItem("orders") || "[]") || []; } catch (e) {}
+  try { cart = JSON.parse(localStorage.getItem("sadbhavna_cart") || "{}") || {}; } catch (e) {}
+  if (!orders.length) {
+    sec.style.display = "none";
+    return;
+  }
+  const freq = {}, recency = [];
+  for (let i = orders.length - 1; i >= 0; i--) {
+    parseProfileOrderItems(orders[i].items).forEach(entry => {
+      if (!freq[entry.name]) { freq[entry.name] = 0; recency.push(entry.name); }
+      freq[entry.name] += entry.qty;
+    });
+  }
+  const topItems = recency.sort((a, b) => freq[b] - freq[a]).slice(0, 6);
+  if (!topItems.length) {
+    sec.style.display = "none";
+    return;
+  }
+  sec.style.display = "block";
+  row.innerHTML = topItems.map(name => {
+    const meta = PROFILE_CATALOG[name];
+    const safe = name.replace(/'/g, "\\'");
+    const inCart = Number(cart[name]) || 0;
+    return `
+      <div class="reorder-card">
+        <img src="${meta.img}" alt="${name}">
+        <div class="reorder-meta">
+          <h4>${name}</h4>
+          <span>₹${meta.price} • Ordered ${freq[name]}x</span>
+        </div>
+        <button class="reorder-add" onclick="addFromProfile('${safe}')">${inCart > 0 ? `+ (${inCart})` : "+ Add"}</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function addFromProfile(name) {
+  let cart = {};
+  try { cart = JSON.parse(localStorage.getItem("sadbhavna_cart") || "{}") || {}; } catch (e) {}
+  cart[name] = (Number(cart[name]) || 0) + 1;
+  localStorage.setItem("sadbhavna_cart", JSON.stringify(cart));
+  loadStatsAndProfile();
+  renderProfileOrderAgain();
+  showToast("✅ Added " + name + " to cart");
+}
+
+function reorderLastFromProfile() {
+  let orders = [], cart = {};
+  try { orders = JSON.parse(localStorage.getItem("orders") || "[]") || []; } catch (e) {}
+  try { cart = JSON.parse(localStorage.getItem("sadbhavna_cart") || "{}") || {}; } catch (e) {}
+  if (!orders.length) return;
+  const parsed = parseProfileOrderItems(orders[orders.length - 1].items);
+  let added = 0;
+  parsed.forEach(entry => {
+    cart[entry.name] = (Number(cart[entry.name]) || 0) + entry.qty;
+    added += entry.qty;
+  });
+  localStorage.setItem("sadbhavna_cart", JSON.stringify(cart));
+  loadStatsAndProfile();
+  renderProfileOrderAgain();
+  if (added > 0) showToast("🔁 Added " + added + " item(s) to cart!");
+}
+
 const savedLang = localStorage.getItem("sadbhavna_lang") || "English";
 languageSelect.value = savedLang;
 applyLanguage(savedLang);
 loadStatsAndProfile();
+renderProfileOrderAgain();
 </script>
 
 </body>
