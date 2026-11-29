@@ -3053,15 +3053,12 @@ try{
   localStorage.setItem("sadbhavna_profile", JSON.stringify({ name, room, hostel, phone }));
 }catch(e){}
 
-window.open(waUrl, "_blank");
-
 for(let item in cart){ cart[item] = 0; }
 if(upiRefEl) upiRefEl.value = "";
 addNotification("Order " + orderId + " placed on WhatsApp (₹" + orderSubtotal + ")");
 saveState();
 updateCart();
 renderStockUI();
-renderOrderAgain();
 closeOrderForm();
 closeCart();
 
@@ -3078,6 +3075,13 @@ openReceipt({
   subtotal: orderSubtotal,
   waUrl: waUrl
 });
+
+const waWin = window.open(waUrl, "_blank", "noopener,noreferrer");
+if(!waWin || waWin.closed || typeof waWin.closed === "undefined"){
+  setTimeout(function(){
+    window.location.href = waUrl;
+  }, 150);
+}
 
 }
 
