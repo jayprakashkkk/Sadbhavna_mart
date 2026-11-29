@@ -1969,6 +1969,10 @@ Close
     <a href="#" target="_blank" id="receiptWaBtn" class="wa-reopen-btn" data-i18n="receiptWaBtn">
       <i class="fa-brands fa-whatsapp"></i> Open WhatsApp Order
     </a>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+      <button type="button" class="close-btn" style="margin-top:0;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;font-size:13px;padding:11px 8px;" onclick="shareOrCopyReceiptImage()">📸 Send Bill Image</button>
+      <button type="button" class="close-btn" style="margin-top:0;background:rgba(0,255,153,0.14);border:1px solid rgba(0,255,153,0.4);color:#00ff99;font-size:13px;padding:11px 8px;" onclick="downloadReceiptImage()">⬇️ Save Bill PNG</button>
+    </div>
     <button class="close-btn" style="margin-top:0;background:rgba(255,255,255,0.12);" data-i18n="receiptCloseBtn" onclick="closeReceipt()">Done</button>
   </div>
 </div>
@@ -3077,7 +3081,164 @@ openReceipt({
 
 }
 
+let lastReceiptData = null;
+
+function generateReceiptImageBlob(r){
+  return new Promise(resolve => {
+    const W = 720;
+    const pad = 44;
+    const metaRows = [
+      ["Customer", r.name],
+      ["Hostel & Room", `${r.hostel}, Room ${r.room}`],
+      ["Phone", r.phone],
+      ["Payment", r.payment]
+    ];
+    if(r.note) metaRows.push(["Note", r.note]);
+
+    const itemRows = r.lines.map(l => [`${l.name} × ${l.qty}`, `₹${l.total}`]);
+    const H = 265 + metaRows.length * 36 + itemRows.length * 36 + 135;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // Dark gradient card background
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#0b1120");
+    bg.addColorStop(1, "#0f172a");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Emerald glowing border
+    ctx.strokeStyle = "#00ff99";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
+
+    // Checkmark circle
+    ctx.beginPath();
+    ctx.arc(W / 2, 72, 30, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0,255,153,0.14)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#00ff99";
+    ctx.stroke();
+
+    ctx.fillStyle = "#00ff99";
+    ctx.font = "bold 28px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("✓", W / 2, 82);
+
+    ctx.font = "bold 28px Arial";
+    ctx.fillText("Sadbhavna Mart — Bill Receipt", W / 2, 134);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "bold 17px Arial";
+    ctx.fillText(`${r.id} • ${r.date}`, W / 2, 168);
+
+    function drawDashed(y){
+      ctx.save();
+      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(W - pad, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    let y = 198;
+    drawDashed(y);
+    y += 38;
+
+    metaRows.forEach(([k, v]) => {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "19px Arial";
+      ctx.fillText(k, pad, y);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 19px Arial";
+      ctx.fillText(String(v).slice(0, 36), W - pad, y);
+      y += 36;
+    });
+
+    y -= 6;
+    drawDashed(y);
+    y += 38;
+
+    itemRows.forEach(([name, price]) => {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "19px Arial";
+      ctx.fillText(name.slice(0, 34), pad, y);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 19px Arial";
+      ctx.fillText(price, W - pad, y);
+      y += 36;
+    });
+
+    y -= 6;
+    drawDashed(y);
+    y += 44;
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#00ff99";
+    ctx.font = "bold 26px Arial";
+    ctx.fillText("Total Payable", pad, y);
+    ctx.textAlign = "right";
+    ctx.fillText("₹" + r.subtotal, W - pad, y);
+
+    canvas.toBlob(blob => resolve(blob), "image/png");
+  });
+}
+
+async function downloadReceiptImage(){
+  if(!lastReceiptData) return;
+  const blob = await generateReceiptImageBlob(lastReceiptData);
+  if(!blob) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Sadbhavna-Bill-${lastReceiptData.id}.png`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast("⬇️ Bill image saved!");
+}
+
+async function shareOrCopyReceiptImage(){
+  if(!lastReceiptData) return;
+  const blob = await generateReceiptImageBlob(lastReceiptData);
+  if(!blob) return;
+  const file = new File([blob], `Sadbhavna-Bill-${lastReceiptData.id}.png`, { type: "image/png" });
+
+  // Phone native share sheet -> attaches PNG directly into WhatsApp!
+  if(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
+    try{
+      await navigator.share({
+        files: [file],
+        title: `Sadbhavna Mart Bill ${lastReceiptData.id}`,
+        text: `Sadbhavna Mart Order ${lastReceiptData.id} (₹${lastReceiptData.subtotal})`
+      });
+      return;
+    }catch(e){}
+  }
+
+  // Desktop/Laptop Safari/Chrome -> copy PNG image to clipboard for Cmd+V in WhatsApp Web!
+  if(navigator.clipboard && window.ClipboardItem){
+    try{
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      showToast("📋 Bill image copied! Paste (Cmd+V / Ctrl+V) in WhatsApp");
+      return;
+    }catch(e){}
+  }
+
+  downloadReceiptImage();
+}
+
 function openReceipt(r){
+  lastReceiptData = r;
   document.getElementById("receiptOrderId").innerText = r.id + " • " + r.date;
   document.getElementById("receiptMeta").innerHTML = `
     <p><span>Customer</span><strong>${r.name}</strong></p>
