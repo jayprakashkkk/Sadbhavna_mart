@@ -436,7 +436,86 @@ body{
 .q-chip:hover{border-color:var(--accent);color:var(--accent);}
 
 /* RECENT ORDERS VIEWER */
-.orders-mini-list{display:flex;flex-direction:column;gap:10px;max-height:none;overflow-y:visible;}
+.orders-mini-list{display:flex;flex-direction:column;gap:12px;max-height:none;overflow-y:visible;}
+
+/* Interactive Hover Scale & Distinct Order Group / Row Colors */
+@media (hover: hover){
+  .kpi-card, .btn-primary, .btn-secondary, .btn-green-outline, .btn-amber, .lock-btn, .v11-nav-btn, .v11-rail-icon, .v11-rail-primary, .stock-row{
+    transition:transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .kpi-card:hover, .stock-row:hover{
+    transform:translateY(-2px) scale(1.012);
+    border-color:rgba(0,255,153,0.45);
+    box-shadow:0 10px 24px rgba(0,0,0,0.35);
+  }
+  .btn-primary:hover, .btn-secondary:hover, .btn-green-outline:hover, .btn-amber:hover, .lock-btn:hover, .v11-rail-primary:hover, .v11-rail-icon:hover{
+    transform:scale(1.035);
+  }
+}
+
+.admin-phone-group{
+  border:1px solid rgba(255,255,255,0.14);
+  border-radius:14px;
+  overflow:hidden;
+  background:rgba(15,23,42,0.72);
+  transition:transform 0.2s cubic-bezier(0.22,1,0.36,1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.admin-phone-head{
+  width:100%;
+  border:none;
+  background:rgba(255,255,255,0.03);
+  color:#fff;
+  padding:12px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  text-align:left;
+  gap:10px;
+  transition:background 0.2s;
+}
+.admin-phone-group:hover{
+  transform:scale(1.01);
+  border-color:#38bdf8;
+  box-shadow:0 8px 22px rgba(56,189,248,0.18);
+}
+.admin-phone-group:hover .admin-phone-head{
+  background:rgba(56,189,248,0.14);
+}
+.admin-phone-group.open{
+  border-color:#00ff99;
+  background:rgba(6,24,38,0.92);
+  box-shadow:0 10px 28px rgba(0,255,153,0.16);
+}
+.admin-phone-group.open .admin-phone-head{
+  background:rgba(0,255,153,0.14);
+  border-bottom:1px solid rgba(0,255,153,0.22);
+}
+
+.admin-order-row{
+  margin-top:8px;
+  cursor:pointer;
+  border:1px solid rgba(148,163,184,0.22);
+  border-radius:12px;
+  padding:11px 13px;
+  background:rgba(30,41,59,0.78);
+  transition:transform 0.2s cubic-bezier(0.22,1,0.36,1), border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.admin-order-row:hover{
+  transform:scale(1.015);
+  border-color:#fbbf24;
+  background:rgba(251,191,36,0.14);
+  box-shadow:0 8px 20px rgba(251,191,36,0.16);
+}
+.admin-order-row.selected{
+  border-color:#fbbf24;
+  background:rgba(251,191,36,0.2);
+  box-shadow:0 0 0 2px rgba(251,191,36,0.35);
+}
+.admin-order-row.id-match{
+  border-color:#00ff99;
+  box-shadow:0 0 0 2px rgba(0,255,153,0.28);
+}
 .order-mini-row{
   padding:10px 12px;border-radius:12px;background:rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.08);
   font-size:12.5px;line-height:1.45;
@@ -2325,6 +2404,7 @@ function sendBroadcastAlert() {
 
 let liveOrdersCache = [];
 let adminFilteredOrders = [];
+let selectedAdminOrderIdx = null;
 const adminExpandedPhones = new Set();
 
 function escAdminHtml(v) {
@@ -2345,6 +2425,10 @@ function toggleAdminPhoneGroup(key) {
 function openAdminOrderDetails(idx) {
   const o = adminFilteredOrders[idx];
   if (!o) return;
+  selectedAdminOrderIdx = idx;
+  document.querySelectorAll(".admin-order-row").forEach(el => {
+    el.classList.toggle("selected", Number(el.dataset.orderIdx) === idx);
+  });
   const itemsList = String(o.items || "")
     .split(/,\s*/)
     .filter(Boolean)
@@ -2383,6 +2467,8 @@ function openAdminOrderDetails(idx) {
 
 function closeAdminOrderDetails() {
   document.getElementById("adminOrderDetailModal").style.display = "none";
+  selectedAdminOrderIdx = null;
+  document.querySelectorAll(".admin-order-row.selected").forEach(el => el.classList.remove("selected"));
 }
 
 async function renderRecentOrders(useCache) {
@@ -2459,11 +2545,12 @@ async function renderRecentOrders(useCache) {
     const namesStr = Array.from(g.names).join(", ") || "Student";
     const rowsHtml = g.items.map(({ o, idx }) => {
       const isIdMatch = q && String(o.id || "").toLowerCase().includes(q);
+      const isSel = selectedAdminOrderIdx === idx;
       return `
-      <div class="order-mini-row" onclick="openAdminOrderDetails(${idx})" style="margin-top:8px;cursor:pointer;border:1px solid ${isIdMatch ? "#00ff99" : "rgba(255,255,255,0.1)"};border-radius:12px;padding:11px 12px;background:rgba(15,23,42,0.85);">
+      <div class="admin-order-row${isIdMatch ? " id-match" : ""}${isSel ? " selected" : ""}" data-order-idx="${idx}" onclick="openAdminOrderDetails(${idx})">
         <div class="order-mini-top">
           <span>${escAdminHtml(o.id || "ORD")} • ${escAdminHtml(o.name || "Student")}${o.total ? " (₹" + escAdminHtml(o.total) + ")" : ""}</span>
-          <span style="color:#38bdf8;font-weight:700;">👁️ View Details</span>
+          <span style="color:#fbbf24;font-weight:700;">👁️ View Details</span>
         </div>
         <div style="color:#e2e8f0;margin-top:4px;font-size:13px;">${escAdminHtml(o.items || "")}</div>
         <div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">💳 ${escAdminHtml(o.payment || "Cash")} • 🏠 ${escAdminHtml(o.hostel || "")} Room ${escAdminHtml(o.room || "")} • ${escAdminHtml(o.date || "")}</div>
@@ -2471,15 +2558,15 @@ async function renderRecentOrders(useCache) {
     `;}).join("");
 
     return `
-      <div style="border:1px solid rgba(0,255,153,0.2);border-radius:12px;margin-bottom:8px;overflow:hidden;background:rgba(2,6,23,0.5);">
-        <button type="button" onclick="toggleAdminPhoneGroup('${escAdminHtml(g.key)}')" style="width:100%;border:none;background:rgba(255,255,255,0.03);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;gap:8px;">
+      <div class="admin-phone-group${isOpen ? " open" : ""}">
+        <button type="button" class="admin-phone-head" onclick="toggleAdminPhoneGroup('${escAdminHtml(g.key)}')">
           <div style="min-width:0;">
-            <div style="font-weight:800;color:#00ff99;font-size:13.5px;">📞 ${escAdminHtml(g.displayPhone)}${g.total ? " • ₹" + g.total : ""}</div>
-            <div style="font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👤 ${escAdminHtml(namesStr)}</div>
+            <div style="font-weight:800;color:${isOpen ? "#00ff99" : "#38bdf8"};font-size:14px;">📞 ${escAdminHtml(g.displayPhone)}${g.total ? " • ₹" + g.total : ""}</div>
+            <div style="font-size:11.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👤 ${escAdminHtml(namesStr)}</div>
           </div>
-          <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(0,255,153,0.14);color:#00ff99;white-space:nowrap;">${g.items.length} ${g.items.length === 1 ? "Order" : "Orders"} ${isOpen ? "▲" : "▼"}</span>
+          <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:${isOpen ? "rgba(0,255,153,0.2)" : "rgba(56,189,248,0.16)"};color:${isOpen ? "#00ff99" : "#38bdf8"};white-space:nowrap;">${g.items.length} ${g.items.length === 1 ? "Order" : "Orders"} ${isOpen ? "▲" : "▼"}</span>
         </button>
-        ${isOpen ? `<div style="padding:0 10px 10px;">${rowsHtml}</div>` : ""}
+        ${isOpen ? `<div style="padding:4px 12px 12px;">${rowsHtml}</div>` : ""}
       </div>
     `;
   }).join("");
@@ -2941,6 +3028,13 @@ function handleSidebarSearch(val) {
 }
 
 document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") {
+    const modal = document.getElementById("adminOrderDetailModal");
+    if (modal && modal.style.display === "flex") {
+      closeAdminOrderDetails();
+      return;
+    }
+  }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     const inp = document.getElementById("v11SearchInput");
     if (inp && document.getElementById("adminShell").style.display === "block") {
