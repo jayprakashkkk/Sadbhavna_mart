@@ -877,8 +877,12 @@ body{
   transition:background 0.25s cubic-bezier(0.22,1,0.36,1), color 0.2s, transform 0.2s;
 }
 .v11-nav-btn:hover:not(.active){
-  background:rgba(0,255,153,0.08);
+  background:rgba(0,255,153,0.12);
   color:#fff;
+  transform:translateX(3px) scale(1.03);
+}
+.v11-sidebar.collapsed .v11-nav-btn:hover:not(.active){
+  transform:scale(1.12);
 }
 .v11-nav-icon{
   width:20px;
@@ -991,7 +995,11 @@ body{
   gap:8px;
   transition:background 0.2s, color 0.2s;
 }
-.v11-sub-btn:hover{background:rgba(0,255,153,0.08);color:#fff;}
+.v11-sub-btn:hover{
+  background:rgba(0,255,153,0.1);
+  color:#fff;
+  transform:translateX(3px) scale(1.03);
+}
 .v11-sub-dot{
   width:6px;
   height:6px;
@@ -1137,7 +1145,9 @@ body{
   justify-content:center;
   transition:background 0.2s, color 0.2s;
 }
-.v11-rail-icon:hover{background:#d1fae5;color:#022c22;}
+.v11-rail-icon:hover{background:#d1fae5;color:#022c22;transform:scale(1.14);}
+.v11-rail-primary:hover{transform:scale(1.12);}
+.v11-sync-pill:hover{transform:scale(1.06);}
 .v11-rail-label-wrap{
   height:110px;
   display:flex;
