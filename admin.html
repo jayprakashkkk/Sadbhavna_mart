@@ -436,7 +436,7 @@ body{
 .q-chip:hover{border-color:var(--accent);color:var(--accent);}
 
 /* RECENT ORDERS VIEWER */
-.orders-mini-list{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;}
+.orders-mini-list{display:flex;flex-direction:column;gap:10px;max-height:none;overflow-y:visible;}
 .order-mini-row{
   padding:10px 12px;border-radius:12px;background:rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.08);
   font-size:12.5px;line-height:1.45;
@@ -1563,9 +1563,13 @@ body{
         <div class="card">
         <div class="card-head">
           <h2><i class="fa-solid fa-receipt"></i> Live Orders (<span id="ordersCountTag">0</span>)</h2>
-          <button type="button" class="btn-secondary" onclick="exportOrdersCsv()">⬇️ Export CSV</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-green-outline" onclick="renderRecentOrders(false)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <button type="button" class="btn-secondary" onclick="exportOrdersCsv()">⬇️ Export CSV</button>
+          </div>
         </div>
-        <input type="search" id="adminOrderSearch" class="input" placeholder="Search by Phone Number or Order ID..." oninput="renderRecentOrders(true)">
+        <div id="adminOrdersSummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+        <input type="search" id="adminOrderSearch" class="input" placeholder="Search by Phone Number or Order ID (e.g. ORD-64162)..." oninput="renderRecentOrders(true)">
         <div class="orders-mini-list" id="ordersMiniList"></div>
         </div>
       </section>
@@ -2421,6 +2425,19 @@ async function renderRecentOrders(useCache) {
     : orders;
 
   const box = document.getElementById("ordersMiniList");
+  const sumBox = document.getElementById("adminOrdersSummary");
+  if (sumBox) {
+    const uniqPhones = new Set(orders.map(o => {
+      const d = String(o.phone || "").replace(/\D/g, "");
+      return d.length >= 10 ? d.slice(-10) : (d || "none");
+    })).size;
+    const rev = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+    sumBox.innerHTML = `
+      <span class="status-chip">📦 ${orders.length} Orders</span>
+      <span class="status-chip">📞 ${uniqPhones} Numbers</span>
+      <span class="status-chip">💰 ₹${rev} Total</span>
+    `;
+  }
   if (!adminFilteredOrders.length) {
     box.innerHTML = `<div style="font-size:12.5px;color:#64748b;text-align:center;padding:18px 0;">${q ? "No matching phone number or order ID." : "No orders recorded yet."}</div>`;
     return;
@@ -2440,16 +2457,18 @@ async function renderRecentOrders(useCache) {
   box.innerHTML = Array.from(groups.values()).map(g => {
     const isOpen = Boolean(q) || adminExpandedPhones.has(g.key);
     const namesStr = Array.from(g.names).join(", ") || "Student";
-    const rowsHtml = g.items.map(({ o, idx }) => `
-      <div class="order-mini-row" onclick="openAdminOrderDetails(${idx})" style="margin-top:6px;cursor:pointer;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:9px 10px;">
+    const rowsHtml = g.items.map(({ o, idx }) => {
+      const isIdMatch = q && String(o.id || "").toLowerCase().includes(q);
+      return `
+      <div class="order-mini-row" onclick="openAdminOrderDetails(${idx})" style="margin-top:8px;cursor:pointer;border:1px solid ${isIdMatch ? "#00ff99" : "rgba(255,255,255,0.1)"};border-radius:12px;padding:11px 12px;background:rgba(15,23,42,0.85);">
         <div class="order-mini-top">
           <span>${escAdminHtml(o.id || "ORD")} • ${escAdminHtml(o.name || "Student")}${o.total ? " (₹" + escAdminHtml(o.total) + ")" : ""}</span>
-          <span style="color:#38bdf8;font-weight:700;">👁️ Details</span>
+          <span style="color:#38bdf8;font-weight:700;">👁️ View Details</span>
         </div>
-        <div style="color:#cbd5e1;margin-top:3px;">${escAdminHtml(o.items || "")}</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:3px;">💳 ${escAdminHtml(o.payment || "Cash")} • 🏠 ${escAdminHtml(o.hostel || "")} Room ${escAdminHtml(o.room || "")} • ${escAdminHtml(o.date || "")}</div>
+        <div style="color:#e2e8f0;margin-top:4px;font-size:13px;">${escAdminHtml(o.items || "")}</div>
+        <div style="font-size:11.5px;color:#94a3b8;margin-top:4px;">💳 ${escAdminHtml(o.payment || "Cash")} • 🏠 ${escAdminHtml(o.hostel || "")} Room ${escAdminHtml(o.room || "")} • ${escAdminHtml(o.date || "")}</div>
       </div>
-    `).join("");
+    `;}).join("");
 
     return `
       <div style="border:1px solid rgba(0,255,153,0.2);border-radius:12px;margin-bottom:8px;overflow:hidden;background:rgba(2,6,23,0.5);">
@@ -2467,15 +2486,17 @@ async function renderRecentOrders(useCache) {
 }
 
 function exportOrdersCsv() {
-  let orders = [];
-  try { orders = JSON.parse(localStorage.getItem("orders") || "[]") || []; } catch (e) {}
+  let orders = liveOrdersCache && liveOrdersCache.length ? liveOrdersCache : [];
+  if (!orders.length) {
+    try { orders = JSON.parse(localStorage.getItem("orders") || "[]") || []; } catch (e) {}
+  }
   if (!orders.length) {
     showToast("No orders to export");
     return;
   }
   const esc = v => '"' + String(v || "").replace(/"/g, '""') + '"';
-  const rows = ["OrderID,Name,Room,Hostel,Phone,Payment,Items,Date"].concat(
-    orders.map(o => [o.id, o.name, o.room, o.hostel, o.phone, o.payment, o.items, o.date].map(esc).join(","))
+  const rows = ["OrderID,Name,Room,Hostel,Phone,Payment,Items,Total,Date"].concat(
+    orders.map(o => [o.id, o.name, o.room, o.hostel, o.phone, o.payment, o.items, o.total ?? "", o.date].map(esc).join(","))
   );
   const blob = new Blob([rows.join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
