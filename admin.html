@@ -2154,6 +2154,7 @@ function saveConfig() {
 
 function unlockAdmin() {
   loadConfig();
+
   const inp = document.getElementById("pinInput");
   const errEl = document.getElementById("pinErr");
   const gate = document.getElementById("pinGateCard");
@@ -2222,6 +2223,7 @@ function updateOfferPreview() {
 
 async function populateDashboard() {
   loadConfig();
+
   loadGithubPrefs();
   checkServerPublishCapability();
   try {
@@ -2503,26 +2505,20 @@ async function renderRecentOrders(useCache) {
   let orders = liveOrdersCache;
   if (!useCache || !orders.length) {
     orders = [];
-    try { orders = JSON.parse(localStorage.getItem("orders") || "[]") || []; } catch (e) {}
+    let gotRemote = false;
     try {
-      const res = await fetch("/api/orders", { cache: "no-store" });
+      const res = await fetch("/api/orders?t=" + Date.now(), { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         if (data && Array.isArray(data.orders)) {
-          const seen = new Set();
-          const merged = [];
-          data.orders.forEach(o => {
-            const k = (o.id || "") + "|" + (o.date || "");
-            if (!seen.has(k)) { seen.add(k); merged.push(o); }
-          });
-          orders.slice().reverse().forEach(o => {
-            const k = (o.id || "") + "|" + (o.date || "");
-            if (!seen.has(k)) { seen.add(k); merged.push(o); }
-          });
-          orders = merged;
+          orders = data.orders;
+          gotRemote = true;
         }
       }
     } catch (e) {}
+    if (!gotRemote) {
+      try { orders = (JSON.parse(localStorage.getItem("orders") || "[]") || []).slice().reverse(); } catch (e) {}
+    }
     liveOrdersCache = orders;
   }
 
@@ -3077,6 +3073,12 @@ window.addEventListener("keydown", function (e) {
 }, true);
 
 loadConfig();
+
+setInterval(function () {
+  if (!document.hidden && activeAdminTab === "orders" && document.getElementById("adminShell").style.display === "block") {
+    renderRecentOrders(false);
+  }
+}, 15000);
 </script>
 
 </body>
