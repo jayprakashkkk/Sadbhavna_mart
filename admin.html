@@ -586,6 +586,605 @@ body{
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 @keyframes shakeBox{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}50%{transform:translateX(8px);}75%{transform:translateX(-5px);}}
+@keyframes v11PanelIn{from{opacity:0;transform:translateY(10px) scale(0.99);}to{opacity:1;transform:translateY(0) scale(1);}}
+@keyframes v11LabelIn{from{opacity:0;transform:rotate(-90deg) translateX(-10px);}to{opacity:1;transform:rotate(-90deg) translateX(0);}}
+
+/* =========================================================
+   SIDEBAR V11 (BURGUNDY + CONNECTED WHITE ACTION RAIL)
+   ========================================================= */
+.admin-workspace{
+  display:flex;
+  width:100%;
+  min-height:calc(100vh - 64px);
+  position:relative;
+}
+.v11-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.62);
+  backdrop-filter:blur(4px);
+  z-index:74;
+}
+.v11-backdrop.open{display:block;}
+
+.v11-sidebar{
+  width:304px;
+  flex-shrink:0;
+  position:sticky;
+  top:64px;
+  height:calc(100vh - 64px - 58px);
+  margin:14px 0 14px 14px;
+  border-radius:24px;
+  background:linear-gradient(180deg,#5c0d26 0%,#3e0819 52%,#25040f 100%);
+  box-shadow:0 22px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.14);
+  display:flex;
+  overflow:hidden;
+  transition:width 0.38s cubic-bezier(0.22,1,0.36,1), transform 0.38s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease;
+  z-index:75;
+}
+.v11-sidebar.collapsed{
+  width:78px;
+}
+.v11-sidebar-main{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  padding:16px 0 14px 12px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:none;
+}
+.v11-sidebar-main::-webkit-scrollbar{display:none;}
+
+.v11-ws-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-right:12px;
+  margin-bottom:14px;
+}
+.v11-ws-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  cursor:pointer;
+}
+.v11-ws-logo{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#fb7185,#be123c);
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  flex-shrink:0;
+  box-shadow:0 6px 16px rgba(190,18,60,0.45);
+}
+.v11-ws-title{
+  font-size:15px;
+  font-weight:800;
+  color:#fff;
+  white-space:nowrap;
+  line-height:1.2;
+}
+.v11-ws-sub{
+  font-size:11px;
+  color:#fda4af;
+  white-space:nowrap;
+}
+.v11-collapse-btn{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.16);
+  background:rgba(255,255,255,0.08);
+  color:#ffe4e6;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  transition:transform 0.25s, background 0.2s;
+}
+.v11-collapse-btn:hover{background:rgba(255,255,255,0.16);}
+.v11-sidebar.collapsed .v11-ws-text,
+.v11-sidebar.collapsed .v11-search-wrap,
+.v11-sidebar.collapsed .v11-nav-label,
+.v11-sidebar.collapsed .v11-chevron,
+.v11-sidebar.collapsed .v11-submenu,
+.v11-sidebar.collapsed .v11-pro-text,
+.v11-sidebar.collapsed .v11-user-text,
+.v11-sidebar.collapsed .v11-right-rail{
+  display:none !important;
+}
+.v11-sidebar.collapsed .v11-sidebar-main{
+  padding:14px 10px;
+  align-items:center;
+}
+.v11-sidebar.collapsed .v11-ws-head{
+  flex-direction:column;
+  padding-right:0;
+  gap:8px;
+}
+.v11-sidebar.collapsed .v11-collapse-btn i{
+  transform:rotate(180deg);
+}
+
+/* Search bar inside sidebar */
+.v11-search-wrap{
+  position:relative;
+  margin-right:12px;
+  margin-bottom:14px;
+}
+.v11-search-wrap i{
+  position:absolute;
+  left:11px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#fda4af;
+  font-size:12.5px;
+  pointer-events:none;
+}
+.v11-search-inp{
+  width:100%;
+  padding:9px 38px 9px 30px;
+  border-radius:11px;
+  border:1px solid rgba(255,255,255,0.14);
+  background:rgba(0,0,0,0.28);
+  color:#fff;
+  font-size:13px;
+  outline:none;
+}
+.v11-search-inp::placeholder{color:#fda4af;opacity:0.75;}
+.v11-kbd{
+  position:absolute;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:10px;
+  font-weight:700;
+  padding:2px 6px;
+  border-radius:6px;
+  background:rgba(255,255,255,0.12);
+  color:#ffe4e6;
+  pointer-events:none;
+}
+
+/* Nav items + Inverted-Border-Radius Cutout Active State */
+.v11-nav{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  flex:1;
+}
+.v11-nav-btn{
+  position:relative;
+  width:100%;
+  border:none;
+  background:transparent;
+  color:#ffe4e6;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:10px 14px;
+  border-radius:14px 0 0 14px;
+  font-size:13.5px;
+  font-weight:600;
+  cursor:pointer;
+  text-align:left;
+  transition:background 0.25s cubic-bezier(0.22,1,0.36,1), color 0.2s, transform 0.2s;
+}
+.v11-nav-btn:hover:not(.active){
+  background:rgba(255,255,255,0.09);
+  color:#fff;
+}
+.v11-nav-icon{
+  width:20px;
+  text-align:center;
+  font-size:14.5px;
+  flex-shrink:0;
+}
+.v11-nav-label{
+  flex:1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.v11-badge{
+  font-size:10.5px;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:999px;
+  background:#f97316;
+  color:#fff;
+  flex-shrink:0;
+  transition:background 0.2s, color 0.2s;
+}
+.v11-chevron{
+  font-size:11px;
+  opacity:0.8;
+  transition:transform 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.v11-nav-btn.expanded .v11-chevron{
+  transform:rotate(180deg);
+}
+
+/* Signature White Cutout Active Pill merging into Right Rail */
+.v11-nav-btn.active{
+  background:#ffffff;
+  color:#4a081d;
+  font-weight:800;
+}
+.v11-nav-btn.active .v11-badge{
+  background:#4a081d;
+  color:#fff;
+}
+.v11-nav-btn.active::before,
+.v11-nav-btn.active::after{
+  content:"";
+  position:absolute;
+  right:0;
+  width:16px;
+  height:16px;
+  pointer-events:none;
+}
+.v11-nav-btn.active::before{
+  top:-16px;
+  background:radial-gradient(circle at 0 0, transparent 16px, #ffffff 16.4px);
+}
+.v11-nav-btn.active::after{
+  bottom:-16px;
+  background:radial-gradient(circle at 0 100%, transparent 16px, #ffffff 16.4px);
+}
+
+.v11-sidebar.collapsed .v11-nav-btn{
+  width:46px;
+  height:46px;
+  padding:0;
+  justify-content:center;
+  border-radius:50%;
+  margin:2px auto;
+}
+.v11-sidebar.collapsed .v11-nav-btn.active::before,
+.v11-sidebar.collapsed .v11-nav-btn.active::after{
+  display:none;
+}
+.v11-sidebar.collapsed .v11-badge{
+  position:absolute;
+  top:4px;
+  right:3px;
+  padding:1px 5px;
+  font-size:9px;
+}
+
+/* Nested Tree Submenu Accordion (like "Analyze" in Reel) */
+.v11-submenu{
+  max-height:0;
+  overflow:hidden;
+  margin-left:22px;
+  padding-left:14px;
+  border-left:1.5px solid rgba(253,164,175,0.32);
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  transition:max-height 0.34s cubic-bezier(0.22,1,0.36,1), margin 0.28s ease;
+}
+.v11-submenu.open{
+  max-height:190px;
+  margin-top:4px;
+  margin-bottom:6px;
+}
+.v11-sub-btn{
+  border:none;
+  background:transparent;
+  color:#fecdd3;
+  font-size:12.5px;
+  font-weight:600;
+  padding:6px 10px;
+  border-radius:8px;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition:background 0.2s, color 0.2s;
+}
+.v11-sub-btn:hover{background:rgba(255,255,255,0.08);color:#fff;}
+.v11-sub-dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.3);
+  transition:background 0.2s, transform 0.2s;
+}
+.v11-sub-btn.active{color:#fff;font-weight:800;}
+.v11-sub-btn.active .v11-sub-dot{
+  background:#fb7185;
+  transform:scale(1.35);
+  box-shadow:0 0 8px #fb7185;
+}
+
+/* Sidebar Footer: Health Ring & Owner */
+.v11-footer{
+  margin-top:12px;
+  padding-right:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.v11-sidebar.collapsed .v11-footer{
+  padding-right:0;
+  align-items:center;
+}
+.v11-health-card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:9px 10px;
+  border-radius:14px;
+  background:rgba(0,0,0,0.28);
+  border:1px solid rgba(255,255,255,0.1);
+}
+.v11-ring{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:conic-gradient(#fbbf24 var(--pct, 85%), rgba(255,255,255,0.14) 0);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.v11-ring-inner{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:#360716;
+  color:#fbbf24;
+  font-size:11px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.v11-sync-pill{
+  padding:5px 10px;
+  border-radius:999px;
+  border:none;
+  background:#fbbf24;
+  color:#271002;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.v11-user-card{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:6px 4px;
+}
+.v11-avatar{
+  position:relative;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#f97316,#ea580c);
+  color:#fff;
+  font-size:12px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.v11-online-dot{
+  position:absolute;
+  bottom:0;
+  right:0;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#22c55e;
+  border:2px solid #2b0512;
+}
+
+/* Connected White Right Action Rail */
+.v11-right-rail{
+  width:46px;
+  background:#ffffff;
+  color:#4a081d;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 4px 18px;
+  flex-shrink:0;
+}
+.v11-rail-top{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+.v11-rail-primary{
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  border:none;
+  background:linear-gradient(135deg,#9f1239,#580c24);
+  color:#fff;
+  font-size:13px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 10px rgba(159,18,57,0.32);
+}
+.v11-rail-icon{
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  border:none;
+  background:transparent;
+  color:#64748b;
+  font-size:13px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:background 0.2s, color 0.2s;
+}
+.v11-rail-icon:hover{background:#ffe4e6;color:#9f1239;}
+.v11-rail-label-wrap{
+  height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:visible;
+}
+.v11-rail-label{
+  display:inline-block;
+  transform:rotate(-90deg);
+  white-space:nowrap;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2.2px;
+  color:#881337;
+  text-transform:uppercase;
+  animation:v11LabelIn 0.26s ease;
+}
+
+/* Tab Content Workspace */
+.v11-content{
+  flex:1;
+  min-width:0;
+  width:100%;
+}
+.tab-panel{
+  display:none;
+}
+.tab-panel.active{
+  display:block;
+  animation:v11PanelIn 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.v11-mobile-menu-btn{
+  display:none;
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  border:1px solid rgba(251,113,133,0.4);
+  background:rgba(159,18,57,0.28);
+  color:#ffe4e6;
+  font-size:15px;
+  cursor:pointer;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.v11-mini-capsule{
+  display:none;
+  position:fixed;
+  left:14px;
+  bottom:84px;
+  z-index:70;
+  padding:7px 10px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#5c0d26,#2b0512);
+  border:1px solid rgba(253,164,175,0.35);
+  box-shadow:0 12px 28px rgba(0,0,0,0.6);
+  align-items:center;
+  gap:7px;
+  cursor:pointer;
+}
+.v11-quick-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(165px, 1fr));
+  gap:12px;
+  margin-top:16px;
+}
+.v11-quick-tile{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+  text-align:left;
+  color:#f8fafc;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  transition:transform 0.18s, border-color 0.2s;
+}
+.v11-quick-tile:hover{
+  transform:translateY(-2px);
+  border-color:rgba(251,113,133,0.5);
+}
+.v11-quick-tile i{
+  width:38px;
+  height:38px;
+  border-radius:11px;
+  background:rgba(159,18,57,0.25);
+  color:#fda4af;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  flex-shrink:0;
+}
+
+@media screen and (max-width:920px){
+  .v11-mobile-menu-btn{display:inline-flex;}
+  .v11-mini-capsule{display:flex;}
+  .v11-sidebar{
+    position:fixed;
+    left:10px;
+    top:68px;
+    bottom:78px;
+    height:auto;
+    margin:0;
+    width:min(308px, calc(100vw - 20px));
+    transform:translateX(-120%) scale(0.92);
+    opacity:0;
+    pointer-events:none;
+  }
+  .v11-sidebar.mobile-open{
+    transform:translateX(0) scale(1);
+    opacity:1;
+    pointer-events:auto;
+  }
+  .v11-sidebar.collapsed{
+    width:min(308px, calc(100vw - 20px));
+  }
+  .v11-sidebar.collapsed .v11-ws-text,
+  .v11-sidebar.collapsed .v11-search-wrap,
+  .v11-sidebar.collapsed .v11-nav-label,
+  .v11-sidebar.collapsed .v11-chevron,
+  .v11-sidebar.collapsed .v11-submenu,
+  .v11-sidebar.collapsed .v11-pro-text,
+  .v11-sidebar.collapsed .v11-user-text,
+  .v11-sidebar.collapsed .v11-right-rail{
+    display:flex !important;
+  }
+  .v11-sidebar.collapsed .v11-search-wrap,
+  .v11-sidebar.collapsed .v11-submenu{
+    display:block !important;
+  }
+  .v11-sidebar.collapsed .v11-nav-btn{
+    width:100%;
+    height:auto;
+    padding:10px 14px;
+    justify-content:flex-start;
+    border-radius:14px 0 0 14px;
+  }
+  .v11-mini-capsule{bottom:130px;}
+}
 </style>
 </head>
 
@@ -614,10 +1213,13 @@ body{
 <div class="admin-shell" id="adminShell">
   <header class="header">
     <div class="brand-group">
+      <button type="button" class="v11-mobile-menu-btn" aria-label="Open Sidebar Tabs" onclick="toggleMobileSidebar()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
       <div class="brand-logo"><i class="fa-solid fa-bolt"></i></div>
       <div>
         <h1>Sadbhavna Admin</h1>
-        <div class="header-sub">Owner Control Console</div>
+        <div class="header-sub" id="activeTabSubtitle">Overview • Owner Control Console</div>
       </div>
     </div>
     <div class="header-actions">
@@ -626,42 +1228,204 @@ body{
     </div>
   </header>
 
-  <main class="main">
-    <!-- KPI OVERVIEW -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Total Products</div>
-          <div class="kpi-val" id="kpiTotal">0</div>
-        </div>
-        <div class="kpi-icon cyan"><i class="fa-solid fa-layer-group"></i></div>
-      </div>
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Stock Units</div>
-          <div class="kpi-val" id="kpiUnits">0</div>
-        </div>
-        <div class="kpi-icon green"><i class="fa-solid fa-boxes-stacked"></i></div>
-      </div>
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Low Stock (&le;5)</div>
-          <div class="kpi-val" id="kpiLow">0</div>
-        </div>
-        <div class="kpi-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
-      </div>
-      <div class="kpi-card">
-        <div>
-          <div class="kpi-label">Out of Stock</div>
-          <div class="kpi-val" id="kpiOut">0</div>
-        </div>
-        <div class="kpi-icon red"><i class="fa-solid fa-circle-xmark"></i></div>
-      </div>
-    </div>
+  <div class="v11-backdrop" id="v11Backdrop" onclick="toggleMobileSidebar(false)"></div>
 
-    <div class="grid">
-      <!-- ADD NEW EXTRA PRODUCT WITH PHOTO -->
-      <div class="card">
+  <!-- Mobile Collapsed Mini Capsule (Sidebar V11 Signature) -->
+  <button type="button" class="v11-mini-capsule" id="v11MiniCapsule" onclick="toggleMobileSidebar(true)" aria-label="Open Menu">
+    <div class="v11-ring" id="v11MiniRing" style="--pct:85%;">
+      <div class="v11-ring-inner"><i class="fa-solid fa-crown"></i></div>
+    </div>
+    <div class="v11-avatar" style="width:28px;height:28px;font-size:10.5px;">SM<span class="v11-online-dot"></span></div>
+  </button>
+
+  <div class="admin-workspace">
+    <!-- SIDEBAR V11 -->
+    <aside class="v11-sidebar" id="v11Sidebar" aria-label="Admin Tabs">
+      <div class="v11-sidebar-main">
+        <div class="v11-ws-head">
+          <div class="v11-ws-brand" onclick="toggleSidebarCollapse()">
+            <div class="v11-ws-logo"><i class="fa-solid fa-store"></i></div>
+            <div class="v11-ws-text">
+              <div class="v11-ws-title">Sadbhavna</div>
+              <div class="v11-ws-sub">Admin Workspace</div>
+            </div>
+          </div>
+          <button type="button" class="v11-collapse-btn" onclick="toggleSidebarCollapse()" aria-label="Collapse sidebar">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        </div>
+
+        <div class="v11-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="v11SearchInput" class="v11-search-inp" placeholder="Search tabs..." oninput="handleSidebarSearch(this.value)">
+          <span class="v11-kbd">⌘K</span>
+        </div>
+
+        <nav class="v11-nav" id="v11Nav">
+          <button type="button" class="v11-nav-btn active" data-tab="overview" onclick="switchAdminTab('overview')">
+            <span class="v11-nav-icon"><i class="fa-solid fa-house"></i></span>
+            <span class="v11-nav-label">Overview</span>
+          </button>
+
+          <button type="button" class="v11-nav-btn" data-tab="inventory" id="v11InvBtn" onclick="onInventoryTabClick()">
+            <span class="v11-nav-icon"><i class="fa-solid fa-boxes-stacked"></i></span>
+            <span class="v11-nav-label">Inventory</span>
+            <span class="v11-badge" id="v11LowBadge" style="display:none;">0</span>
+            <i class="fa-solid fa-chevron-down v11-chevron"></i>
+          </button>
+          <div class="v11-submenu" id="v11InvSubmenu">
+            <button type="button" class="v11-sub-btn active" data-subfilter="all" onclick="selectInventorySub('all', this)">
+              <span class="v11-sub-dot"></span> All Products
+            </button>
+            <button type="button" class="v11-sub-btn" data-subfilter="low" onclick="selectInventorySub('low', this)">
+              <span class="v11-sub-dot"></span> Low Stock (&le;5)
+            </button>
+            <button type="button" class="v11-sub-btn" data-subfilter="out" onclick="selectInventorySub('out', this)">
+              <span class="v11-sub-dot"></span> Out of Stock
+            </button>
+            <button type="button" class="v11-sub-btn" data-subfilter="custom" onclick="selectInventorySub('custom', this)">
+              <span class="v11-sub-dot"></span> Custom Items
+            </button>
+          </div>
+
+          <button type="button" class="v11-nav-btn" data-tab="add-product" onclick="switchAdminTab('add-product')">
+            <span class="v11-nav-icon"><i class="fa-solid fa-circle-plus"></i></span>
+            <span class="v11-nav-label">Add Product</span>
+          </button>
+
+          <button type="button" class="v11-nav-btn" data-tab="store" onclick="switchAdminTab('store')">
+            <span class="v11-nav-icon"><i class="fa-solid fa-sliders"></i></span>
+            <span class="v11-nav-label">Store &amp; Offers</span>
+          </button>
+
+          <button type="button" class="v11-nav-btn" data-tab="payments" onclick="switchAdminTab('payments')">
+            <span class="v11-nav-icon"><i class="fa-solid fa-qrcode"></i></span>
+            <span class="v11-nav-label">UPI &amp; WhatsApp</span>
+          </button>
+
+          <button type="button" class="v11-nav-btn" data-tab="orders" onclick="switchAdminTab('orders')">
+            <span class="v11-nav-icon"><i class="fa-solid fa-receipt"></i></span>
+            <span class="v11-nav-label">Live Orders</span>
+            <span class="v11-badge" id="v11OrdersBadge" style="display:none;">0</span>
+          </button>
+
+          <button type="button" class="v11-nav-btn" data-tab="alerts" onclick="switchAdminTab('alerts')">
+            <span class="v11-nav-icon"><i class="fa-solid fa-bullhorn"></i></span>
+            <span class="v11-nav-label">Alerts &amp; Backup</span>
+          </button>
+
+          <button type="button" class="v11-nav-btn" data-tab="github" onclick="switchAdminTab('github')">
+            <span class="v11-nav-icon"><i class="fa-brands fa-github"></i></span>
+            <span class="v11-nav-label">GitHub Deploy</span>
+          </button>
+
+          <button type="button" class="v11-nav-btn" data-tab="security" onclick="switchAdminTab('security')">
+            <span class="v11-nav-icon"><i class="fa-solid fa-shield-halved"></i></span>
+            <span class="v11-nav-label">Security</span>
+          </button>
+        </nav>
+
+        <div class="v11-footer">
+          <div class="v11-health-card">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              <div class="v11-ring" id="v11HealthRing" style="--pct:85%;">
+                <div class="v11-ring-inner"><i class="fa-solid fa-crown"></i></div>
+              </div>
+              <div class="v11-pro-text" style="min-width:0;">
+                <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;">Store Health</div>
+                <div style="font-size:10.5px;color:#fda4af;" id="v11HealthPct">100% stocked</div>
+              </div>
+            </div>
+            <button type="button" class="v11-sync-pill v11-pro-text" onclick="saveAndPublishLive('Quick Sync from Sidebar')">Push</button>
+          </div>
+
+          <div class="v11-user-card">
+            <div class="v11-avatar">SM<span class="v11-online-dot"></span></div>
+            <div class="v11-user-text" style="min-width:0;">
+              <div style="font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;">Jay • Owner</div>
+              <div style="font-size:10.5px;color:#fda4af;white-space:nowrap;">sadbhavnamart.pages.dev</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connected White Right-Edge Action Rail -->
+      <div class="v11-right-rail">
+        <div class="v11-rail-top" id="v11RailActions">
+          <button type="button" class="v11-rail-primary" title="Add Product" onclick="switchAdminTab('add-product')"><i class="fa-solid fa-plus"></i></button>
+          <button type="button" class="v11-rail-icon" title="Push Live" onclick="saveAndPublishLive('Quick Sync from Rail')"><i class="fa-solid fa-cloud-arrow-up"></i></button>
+          <button type="button" class="v11-rail-icon" title="Inventory" onclick="switchAdminTab('inventory')"><i class="fa-solid fa-boxes-stacked"></i></button>
+          <button type="button" class="v11-rail-icon" title="Orders" onclick="switchAdminTab('orders')"><i class="fa-solid fa-receipt"></i></button>
+        </div>
+        <div class="v11-rail-label-wrap">
+          <span class="v11-rail-label" id="v11RailLabel">OVERVIEW</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main v11-content">
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel active" data-tab-panel="overview">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Total Products</div>
+              <div class="kpi-val" id="kpiTotal">0</div>
+            </div>
+            <div class="kpi-icon cyan"><i class="fa-solid fa-layer-group"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Stock Units</div>
+              <div class="kpi-val" id="kpiUnits">0</div>
+            </div>
+            <div class="kpi-icon green"><i class="fa-solid fa-boxes-stacked"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Low Stock (&le;5)</div>
+              <div class="kpi-val" id="kpiLow">0</div>
+            </div>
+            <div class="kpi-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Out of Stock</div>
+              <div class="kpi-val" id="kpiOut">0</div>
+            </div>
+            <div class="kpi-icon red"><i class="fa-solid fa-circle-xmark"></i></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2><i class="fa-solid fa-bolt"></i> Quick Jump</h2>
+          </div>
+          <p style="font-size:13px;color:var(--muted);">Select any tab from the left sidebar to open only that section:</p>
+          <div class="v11-quick-grid">
+            <button type="button" class="v11-quick-tile" onclick="switchAdminTab('inventory')">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <div><strong>Inventory &amp; Price</strong><div style="font-size:11.5px;color:#94a3b8;">Edit stock, ₹ price, hide</div></div>
+            </button>
+            <button type="button" class="v11-quick-tile" onclick="switchAdminTab('add-product')">
+              <i class="fa-solid fa-circle-plus"></i>
+              <div><strong>Add New Product</strong><div style="font-size:11.5px;color:#94a3b8;">Photo + price + stock</div></div>
+            </button>
+            <button type="button" class="v11-quick-tile" onclick="switchAdminTab('orders')">
+              <i class="fa-solid fa-receipt"></i>
+              <div><strong>Live Orders</strong><div style="font-size:11.5px;color:#94a3b8;">All-device orders &amp; CSV</div></div>
+            </button>
+            <button type="button" class="v11-quick-tile" onclick="switchAdminTab('store')">
+              <i class="fa-solid fa-store"></i>
+              <div><strong>Store &amp; Offers</strong><div style="font-size:11.5px;color:#94a3b8;">Open/Closed &amp; banner</div></div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADD PRODUCT -->
+      <section class="tab-panel" data-tab-panel="add-product">
+        <div class="card">
         <div class="card-head">
           <h2><i class="fa-solid fa-circle-plus"></i> Add Extra Product + Photo</h2>
         </div>
@@ -704,10 +1468,12 @@ body{
         <button type="button" class="btn-primary" onclick="addCustomProduct()">➕ Add Product to Store</button>
 
         <div class="custom-list" id="customProductsList"></div>
-      </div>
+        </div>
+      </section>
 
-      <!-- STORE MODE & OFFER BANNER -->
-      <div class="card">
+      <!-- TAB 4: STORE MODE & OFFER BANNER -->
+      <section class="tab-panel" data-tab-panel="store">
+        <div class="card">
         <div class="card-head">
           <h2><i class="fa-solid fa-store"></i> Store Mode, Delivery &amp; Offer</h2>
         </div>
@@ -729,10 +1495,12 @@ body{
         <div class="offer-preview-box" id="offerPreviewBox"></div>
 
         <button type="button" class="btn-primary" onclick="saveStoreSettings()">💾 Save Store Settings</button>
-      </div>
+        </div>
+      </section>
 
-      <!-- UPI QR & WHATSAPP CONFIG -->
-      <div class="card">
+      <!-- TAB 5: UPI QR & WHATSAPP CONFIG -->
+      <section class="tab-panel" data-tab-panel="payments">
+        <div class="card">
         <div class="card-head">
           <h2><i class="fa-solid fa-qrcode"></i> UPI QR &amp; WhatsApp Dispatch</h2>
         </div>
@@ -760,10 +1528,12 @@ body{
         </div>
 
         <button type="button" class="btn-primary" onclick="savePaymentSettings()">💾 Save Payment &amp; Contact</button>
-      </div>
+        </div>
+      </section>
 
-      <!-- BROADCAST & BACKUP -->
-      <div class="card">
+      <!-- TAB 7: BROADCAST & BACKUP -->
+      <section class="tab-panel" data-tab-panel="alerts">
+        <div class="card">
         <div class="card-head">
           <h2><i class="fa-solid fa-bullhorn"></i> Live Alerts &amp; Store Backup</h2>
         </div>
@@ -784,19 +1554,23 @@ body{
             <input type="file" accept="application/json" style="display:none;" onchange="restoreFullBackup(this)">
           </label>
         </div>
-      </div>
+        </div>
+      </section>
 
-      <!-- RECENT ORDERS & REVENUE -->
-      <div class="card">
+      <!-- TAB 6: RECENT ORDERS & REVENUE -->
+      <section class="tab-panel" data-tab-panel="orders">
+        <div class="card">
         <div class="card-head">
           <h2><i class="fa-solid fa-receipt"></i> Recent Orders (<span id="ordersCountTag">0</span>)</h2>
           <button type="button" class="btn-secondary" onclick="exportOrdersCsv()">⬇️ Export CSV</button>
         </div>
         <div class="orders-mini-list" id="ordersMiniList"></div>
-      </div>
+        </div>
+      </section>
 
-      <!-- ADMIN PASSWORD SECURITY -->
-      <div class="card">
+      <!-- TAB 9: ADMIN PASSWORD SECURITY -->
+      <section class="tab-panel" data-tab-panel="security">
+        <div class="card">
         <div class="card-head">
           <h2><i class="fa-solid fa-key"></i> Admin Password Security</h2>
         </div>
@@ -811,10 +1585,12 @@ body{
           Refreshing or locking `/admin` always prompts for this password.
         </p>
         <button type="button" class="btn-primary" onclick="updateAdminPin()">🔐 Update Admin Password</button>
-      </div>
+        </div>
+      </section>
 
-      <!-- LIVE INVENTORY, PRICE & VISIBILITY MANAGER -->
-      <div class="card full-span">
+      <!-- TAB 2: LIVE INVENTORY, PRICE & VISIBILITY MANAGER -->
+      <section class="tab-panel" data-tab-panel="inventory">
+        <div class="card">
         <div class="stock-toolbar">
           <h2 style="margin-bottom:0;"><i class="fa-solid fa-boxes-stacked"></i> Price, Stock &amp; Visibility Manager</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -834,10 +1610,12 @@ body{
         </div>
 
         <div class="stock-grid" id="stockGrid"></div>
-      </div>
+        </div>
+      </section>
 
-      <!-- GITHUB -> CLOUDFLARE AUTO PUBLISH SETUP -->
-      <div class="card full-span" id="githubSyncCard">
+      <!-- TAB 8: GITHUB -> CLOUDFLARE AUTO PUBLISH SETUP -->
+      <section class="tab-panel" data-tab-panel="github">
+        <div class="card" id="githubSyncCard">
         <div class="card-head">
           <h2><i class="fa-brands fa-github"></i> GitHub → Cloudflare Auto-Deploy</h2>
           <span class="gh-status-pill" id="ghStatusPill">⚠️ Token Needed</span>
@@ -870,9 +1648,10 @@ body{
         <p style="font-size:11.5px;color:#94a3b8;margin-top:10px;line-height:1.5;">
           GitHub Token create karne ke liye: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Sirf <strong>Sadbhavna_mart</strong> select karke <strong>Contents: Read &amp; write</strong> dein.
         </p>
-      </div>
-    </div>
-  </main>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <!-- STICKY MASTER SAVE & PUBLISH BAR -->
   <div class="master-save-bar">
@@ -1533,23 +2312,50 @@ function sendBroadcastAlert() {
   } catch (e) {}
 }
 
-function renderRecentOrders() {
+let liveOrdersCache = [];
+
+async function renderRecentOrders() {
   let orders = [];
   try { orders = JSON.parse(localStorage.getItem("orders") || "[]") || []; } catch (e) {}
+  try {
+    const res = await fetch("/api/orders", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.orders)) {
+        const seen = new Set();
+        const merged = [];
+        data.orders.forEach(o => {
+          const k = (o.id || "") + "|" + (o.date || "");
+          if (!seen.has(k)) { seen.add(k); merged.push(o); }
+        });
+        orders.slice().reverse().forEach(o => {
+          const k = (o.id || "") + "|" + (o.date || "");
+          if (!seen.has(k)) { seen.add(k); merged.push(o); }
+        });
+        orders = merged;
+      }
+    }
+  } catch (e) {}
+  liveOrdersCache = orders;
   document.getElementById("ordersCountTag").innerText = orders.length;
+  const ordBadge = document.getElementById("v11OrdersBadge");
+  if (ordBadge) {
+    ordBadge.innerText = orders.length;
+    ordBadge.style.display = orders.length > 0 ? "inline-block" : "none";
+  }
   const box = document.getElementById("ordersMiniList");
   if (!orders.length) {
-    box.innerHTML = '<div style="font-size:12.5px;color:#64748b;text-align:center;padding:18px 0;">No orders recorded on this device yet.</div>';
+    box.innerHTML = '<div style="font-size:12.5px;color:#64748b;text-align:center;padding:18px 0;">No orders recorded yet.</div>';
     return;
   }
-  box.innerHTML = orders.slice().reverse().slice(0, 12).map(o => `
+  box.innerHTML = orders.slice(0, 25).map(o => `
     <div class="order-mini-row">
       <div class="order-mini-top">
-        <span>${o.id || "ORD"} • ${o.name || "Student"}</span>
+        <span>${o.id || "ORD"} • ${o.name || "Student"}${o.total ? " (₹" + o.total + ")" : ""}</span>
         <span>${o.payment || ""}</span>
       </div>
       <div style="color:#cbd5e1;">${o.items || ""}</div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:2px;">🏠 ${o.hostel || ""} Room ${o.room || ""} • ${o.date || ""}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px;">📞 ${o.phone || "-"} • 🏠 ${o.hostel || ""} Room ${o.room || ""} • ${o.date || ""}</div>
     </div>
   `).join("");
 }
@@ -1621,10 +2427,26 @@ async function loadStockForAdmin() {
 function updateKpis() {
   const names = getAllItemNames();
   const vals = names.map(n => Number(stockData[n]) || 0);
+  const lowCount = vals.filter(q => q > 0 && q <= 5).length;
+  const outCount = vals.filter(q => q <= 0).length;
   document.getElementById("kpiTotal").innerText = names.length;
   document.getElementById("kpiUnits").innerText = vals.reduce((a, b) => a + b, 0);
-  document.getElementById("kpiLow").innerText = vals.filter(q => q > 0 && q <= 5).length;
-  document.getElementById("kpiOut").innerText = vals.filter(q => q <= 0).length;
+  document.getElementById("kpiLow").innerText = lowCount;
+  document.getElementById("kpiOut").innerText = outCount;
+
+  const lowBadge = document.getElementById("v11LowBadge");
+  if (lowBadge) {
+    const warnCount = lowCount + outCount;
+    lowBadge.innerText = warnCount;
+    lowBadge.style.display = warnCount > 0 ? "inline-block" : "none";
+  }
+  const inStockPct = names.length ? Math.round(((names.length - outCount) / names.length) * 100) : 100;
+  const ring = document.getElementById("v11HealthRing");
+  const miniRing = document.getElementById("v11MiniRing");
+  const pctEl = document.getElementById("v11HealthPct");
+  if (ring) ring.style.setProperty("--pct", inStockPct + "%");
+  if (miniRing) miniRing.style.setProperty("--pct", inStockPct + "%");
+  if (pctEl) pctEl.innerText = inStockPct + "% in stock";
 }
 
 function setStockFilter(filter, btn) {
@@ -1811,6 +2633,197 @@ function restoreFullBackup(input) {
   reader.readAsText(file);
   input.value = "";
 }
+
+const V11_TAB_META = {
+  "overview": {
+    label: "OVERVIEW",
+    sub: "Overview • Owner Control Console",
+    actions: [
+      { icon: "fa-plus", title: "Add Product", primary: true, fn: "switchAdminTab('add-product')" },
+      { icon: "fa-cloud-arrow-up", title: "Push Live", fn: "saveAndPublishLive('Quick Sync from Rail')" },
+      { icon: "fa-boxes-stacked", title: "Inventory", fn: "switchAdminTab('inventory')" },
+      { icon: "fa-receipt", title: "Orders", fn: "switchAdminTab('orders')" }
+    ]
+  },
+  "inventory": {
+    label: "INVENTORY",
+    sub: "Inventory • Price, Stock & Visibility",
+    actions: [
+      { icon: "fa-floppy-disk", title: "Save Inventory", primary: true, fn: "saveAllInventoryChanges()" },
+      { icon: "fa-bolt", title: "Restock Empty (+10)", fn: "restockOutItems()" },
+      { icon: "fa-copy", title: "Copy Report", fn: "copyStockSummary()" },
+      { icon: "fa-download", title: "Export stock.json", fn: "exportStockJson()" }
+    ]
+  },
+  "add-product": {
+    label: "ADD ITEM",
+    sub: "Add Product • Photo & Catalog",
+    actions: [
+      { icon: "fa-plus", title: "Add to Store", primary: true, fn: "addCustomProduct()" },
+      { icon: "fa-boxes-stacked", title: "View Inventory", fn: "switchAdminTab('inventory')" },
+      { icon: "fa-cloud-arrow-up", title: "Push Live", fn: "saveAndPublishLive('New product sync')" }
+    ]
+  },
+  "store": {
+    label: "STORE",
+    sub: "Store • Mode, ETA & Offer Banner",
+    actions: [
+      { icon: "fa-floppy-disk", title: "Save Settings", primary: true, fn: "saveStoreSettings()" },
+      { icon: "fa-bullhorn", title: "Live Alerts", fn: "switchAdminTab('alerts')" },
+      { icon: "fa-house", title: "Overview", fn: "switchAdminTab('overview')" }
+    ]
+  },
+  "payments": {
+    label: "PAYMENTS",
+    sub: "Payments • UPI QR & WhatsApp",
+    actions: [
+      { icon: "fa-floppy-disk", title: "Save Payment", primary: true, fn: "savePaymentSettings()" },
+      { icon: "fa-qrcode", title: "Refresh QR", fn: "renderAdminQrPreview()" },
+      { icon: "fa-receipt", title: "Orders", fn: "switchAdminTab('orders')" }
+    ]
+  },
+  "orders": {
+    label: "ORDERS",
+    sub: "Orders • All-Device Live Feed",
+    actions: [
+      { icon: "fa-rotate", title: "Refresh Orders", primary: true, fn: "renderRecentOrders()" },
+      { icon: "fa-file-csv", title: "Export CSV", fn: "exportOrdersCsv()" },
+      { icon: "fa-house", title: "Overview", fn: "switchAdminTab('overview')" }
+    ]
+  },
+  "alerts": {
+    label: "ALERTS",
+    sub: "Alerts • Live Ticker & Backup",
+    actions: [
+      { icon: "fa-bullhorn", title: "Publish Alert", primary: true, fn: "sendBroadcastAlert()" },
+      { icon: "fa-download", title: "Export Backup", fn: "exportFullBackup()" },
+      { icon: "fa-store", title: "Store Settings", fn: "switchAdminTab('store')" }
+    ]
+  },
+  "github": {
+    label: "GITHUB",
+    sub: "GitHub • Cloudflare Auto-Deploy",
+    actions: [
+      { icon: "fa-link", title: "Test GitHub", primary: true, fn: "saveGithubPrefs(true)" },
+      { icon: "fa-cloud-arrow-up", title: "Push Live", fn: "saveAndPublishLive('Manual GitHub Sync')" }
+    ]
+  },
+  "security": {
+    label: "SECURITY",
+    sub: "Security • Admin Password",
+    actions: [
+      { icon: "fa-key", title: "Update Password", primary: true, fn: "updateAdminPin()" },
+      { icon: "fa-lock", title: "Lock Panel", fn: "lockAdmin()" }
+    ]
+  }
+};
+
+let activeAdminTab = "overview";
+
+function switchAdminTab(tabId) {
+  if (!V11_TAB_META[tabId]) tabId = "overview";
+  activeAdminTab = tabId;
+
+  document.querySelectorAll(".v11-nav-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tabId);
+  });
+  document.querySelectorAll(".tab-panel").forEach(panel => {
+    panel.classList.toggle("active", panel.dataset.tabPanel === tabId);
+  });
+
+  const sub = document.getElementById("v11InvSubmenu");
+  const invBtn = document.getElementById("v11InvBtn");
+  if (tabId === "inventory") {
+    if (sub) sub.classList.add("open");
+    if (invBtn) invBtn.classList.add("expanded");
+  } else {
+    if (sub) sub.classList.remove("open");
+    if (invBtn) invBtn.classList.remove("expanded");
+  }
+
+  const meta = V11_TAB_META[tabId];
+  const subEl = document.getElementById("activeTabSubtitle");
+  if (subEl) subEl.innerText = meta.sub;
+
+  const railLabel = document.getElementById("v11RailLabel");
+  if (railLabel) {
+    railLabel.style.animation = "none";
+    void railLabel.offsetWidth;
+    railLabel.innerText = meta.label;
+    railLabel.style.animation = "v11LabelIn 0.26s ease";
+  }
+
+  const railActions = document.getElementById("v11RailActions");
+  if (railActions) {
+    railActions.innerHTML = meta.actions.map(a => `
+      <button type="button" class="${a.primary ? "v11-rail-primary" : "v11-rail-icon"}" title="${a.title}" onclick="${a.fn}">
+        <i class="fa-solid ${a.icon}"></i>
+      </button>
+    `).join("");
+  }
+
+  if (tabId === "orders") renderRecentOrders();
+  if (window.innerWidth <= 920) toggleMobileSidebar(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function onInventoryTabClick() {
+  const sub = document.getElementById("v11InvSubmenu");
+  const invBtn = document.getElementById("v11InvBtn");
+  if (activeAdminTab === "inventory" && sub && invBtn) {
+    const isOpen = sub.classList.toggle("open");
+    invBtn.classList.toggle("expanded", isOpen);
+    return;
+  }
+  switchAdminTab("inventory");
+}
+
+function selectInventorySub(filter, btn) {
+  switchAdminTab("inventory");
+  document.querySelectorAll(".v11-sub-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const stkBtn = Array.from(document.querySelectorAll(".stk-tab")).find(b => (b.getAttribute("onclick") || "").includes("'" + filter + "'"));
+  setStockFilter(filter, stkBtn || null);
+}
+
+function toggleSidebarCollapse() {
+  const sb = document.getElementById("v11Sidebar");
+  if (!sb) return;
+  if (window.innerWidth <= 920) {
+    toggleMobileSidebar(false);
+    return;
+  }
+  sb.classList.toggle("collapsed");
+}
+
+function toggleMobileSidebar(forceOpen) {
+  const sb = document.getElementById("v11Sidebar");
+  const bd = document.getElementById("v11Backdrop");
+  if (!sb || !bd) return;
+  const next = typeof forceOpen === "boolean" ? forceOpen : !sb.classList.contains("mobile-open");
+  sb.classList.toggle("mobile-open", next);
+  bd.classList.toggle("open", next);
+}
+
+function handleSidebarSearch(val) {
+  const q = String(val || "").trim().toLowerCase();
+  document.querySelectorAll(".v11-nav-btn").forEach(btn => {
+    const txt = (btn.innerText || "").toLowerCase();
+    btn.style.display = !q || txt.includes(q) ? "flex" : "none";
+  });
+}
+
+document.addEventListener("keydown", function (e) {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    const inp = document.getElementById("v11SearchInput");
+    if (inp && document.getElementById("adminShell").style.display === "block") {
+      e.preventDefault();
+      const sb = document.getElementById("v11Sidebar");
+      if (sb && sb.classList.contains("collapsed")) sb.classList.remove("collapsed");
+      inp.focus();
+    }
+  }
+});
 
 loadConfig();
 </script>
