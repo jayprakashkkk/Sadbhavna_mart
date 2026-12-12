@@ -21,13 +21,116 @@
   font-family:Arial,sans-serif;
   -webkit-tap-highlight-color:transparent;
 }
+html,body{
+  max-width:100%;
+  overflow-x:hidden;
+}
 body{
   background:linear-gradient(135deg,#000,#0f172a,#111827);
   color:#fff;
   width:100%;
   min-height:100vh;
-  padding:20px;
+  padding:16px;
   padding-bottom:110px;
+}
+.orders-toolbar{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-bottom:16px;
+  width:100%;
+}
+.orders-search-row{
+  display:flex;
+  gap:8px;
+  width:100%;
+}
+.orders-search{
+  flex:1;
+  min-width:0;
+  padding:11px 14px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,0.14);
+  background:rgba(255,255,255,0.06);
+  color:#fff;
+  font-size:16px;
+  outline:none;
+}
+.orders-search::placeholder{
+  color:#94a3b8;
+}
+.refresh-btn{
+  padding:0 14px;
+  border-radius:12px;
+  border:1px solid rgba(0,255,153,0.35);
+  background:rgba(0,255,153,0.12);
+  color:#00ff99;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:14px;
+  white-space:nowrap;
+}
+.orders-tabs-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.orders-tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tab-pill{
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,0.14);
+  background:rgba(255,255,255,0.05);
+  color:#cbd5e1;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+}
+.tab-pill.active{
+  background:#00ff99;
+  color:#000;
+  border-color:#00ff99;
+}
+.live-badge{
+  font-size:12px;
+  padding:5px 10px;
+  border-radius:999px;
+  background:rgba(0,255,153,0.12);
+  color:#00ff99;
+  border:1px solid rgba(0,255,153,0.28);
+}
+.live-badge.offline{
+  background:rgba(245,158,11,0.14);
+  color:#fbbf24;
+  border-color:rgba(245,158,11,0.3);
+}
+.order-details-list{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin-top:10px;
+  font-size:13px;
+  color:#cbd5e1;
+  line-height:1.45;
+  word-break:break-word;
+}
+.order-phone-link{
+  color:#38bdf8;
+  text-decoration:none;
+  font-weight:600;
+}
+.order-total-tag{
+  display:inline-block;
+  margin-top:4px;
+  font-weight:700;
+  color:#00ff99;
+  font-size:14px;
 }
 .header{
   display:flex;
@@ -184,10 +287,24 @@ body{
 
 <div class="header">
   <div class="header-left">
-    <a href="profile.html" aria-label="Back to Profile"><i class="fa-solid fa-arrow-left"></i></a>
-    <h1>📦 Orders</h1>
+    <a href="index.html?nav=1" aria-label="Back to Home"><i class="fa-solid fa-arrow-left"></i></a>
+    <h1>📦 All Orders</h1>
   </div>
-  <button class="clear-btn" id="clearOrdersBtn" onclick="clearOrders()" style="display:none;">Clear History</button>
+  <button class="clear-btn" id="clearOrdersBtn" onclick="clearOrders()" style="display:none;">Clear My Device</button>
+</div>
+
+<div class="orders-toolbar">
+  <div class="orders-search-row">
+    <input type="search" id="orderSearchInput" class="orders-search" placeholder="Search order ID, name, phone, room, item..." oninput="renderOrders()">
+    <button type="button" class="refresh-btn" onclick="fetchLiveOrders(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+  </div>
+  <div class="orders-tabs-row">
+    <div class="orders-tabs">
+      <button type="button" class="tab-pill active" id="tabAll" onclick="setOrderTab('all')">🌐 All Live Orders (<span id="countAll">0</span>)</button>
+      <button type="button" class="tab-pill" id="tabMine" onclick="setOrderTab('mine')">📱 My Device (<span id="countMine">0</span>)</button>
+    </div>
+    <span class="live-badge offline" id="liveSyncBadge">Syncing...</span>
+  </div>
 </div>
 
 <div class="orders" id="orders"></div>
@@ -214,22 +331,58 @@ body{
 </div>
 
 <script>
-function getOrders() {
+let remoteOrders = [];
+let activeTab = "all";
+let displayedOrders = [];
+let usingLiveOrdersApi = false;
+
+function escHtml(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getLocalOrders() {
   try { return JSON.parse(localStorage.getItem("orders")) || []; } catch(e) { return []; }
 }
 
+function mergeOrders(remoteList, localList) {
+  const byId = new Map();
+  const ordered = [];
+  const pushUnique = (o) => {
+    if (!o || typeof o !== "object") return;
+    const key = (o.id ? String(o.id) : "") + "|" + (o.date || "") + "|" + (o.phone || "");
+    if (!byId.has(key)) {
+      byId.set(key, o);
+      ordered.push(o);
+    }
+  };
+  (remoteList || []).forEach(pushUnique);
+  (localList || []).slice().reverse().forEach(pushUnique);
+  return ordered;
+}
+
+function setOrderTab(tab) {
+  activeTab = tab;
+  document.getElementById("tabAll").classList.toggle("active", tab === "all");
+  document.getElementById("tabMine").classList.toggle("active", tab === "mine");
+  renderOrders();
+}
+
 function reorderWhatsApp(idx) {
-  const orders = getOrders().slice().reverse();
-  const o = orders[idx];
+  const o = displayedOrders[idx];
   if (!o) return;
-  let msg = "🍟 *Sadbhavna Mart Re-Order* %0A%0A";
-  msg += "👤 Name: " + encodeURIComponent(o.name || "") + "%0A";
-  msg += "🏠 Room No: " + encodeURIComponent(o.room || "") + "%0A";
-  if (o.hostel) msg += "🏢 Hostel: " + encodeURIComponent(o.hostel) + "%0A";
-  if (o.phone) msg += "📞 Phone: " + encodeURIComponent(o.phone) + "%0A";
-  msg += "💳 Payment: " + encodeURIComponent(o.payment || "Cash") + "%0A%0A";
-  msg += "📦 Items: " + encodeURIComponent(o.items || "");
-  window.open("https://wa.me/917209793015?text=" + msg, "_blank");
+  let msg = "🍟 *Sadbhavna Mart Re-Order*\n\n";
+  msg += "👤 Name: " + (o.name || "") + "\n";
+  msg += "🏠 Room No: " + (o.room || "") + "\n";
+  if (o.hostel) msg += "🏢 Hostel: " + o.hostel + "\n";
+  if (o.phone) msg += "📞 Phone: " + o.phone + "\n";
+  msg += "💳 Payment: " + (o.payment || "Cash") + "\n\n";
+  msg += "📦 Items: " + (o.items || "");
+  window.open("https://wa.me/917209793015?text=" + encodeURIComponent(msg), "_blank");
 }
 
 function clearOrders() {
@@ -237,42 +390,108 @@ function clearOrders() {
   renderOrders();
 }
 
+async function fetchLiveOrders(showSpin) {
+  const badge = document.getElementById("liveSyncBadge");
+  if (showSpin && badge) badge.textContent = "Refreshing...";
+  try {
+    const res = await fetch("/api/orders", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && Array.isArray(data.orders)) {
+        remoteOrders = data.orders;
+        usingLiveOrdersApi = true;
+        if (badge) {
+          badge.className = "live-badge";
+          badge.textContent = "🟢 Live All-Device Sync";
+        }
+        renderOrders();
+        return;
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const res = await fetch("orders.json?t=" + Date.now(), { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) remoteOrders = data;
+    }
+  } catch (e) {}
+
+  if (badge) {
+    badge.className = "live-badge offline";
+    badge.textContent = usingLiveOrdersApi ? "🟢 Live Sync" : "📱 Device Mode";
+  }
+  renderOrders();
+}
+
 function renderOrders() {
-  const orders = getOrders();
+  const localOrders = getLocalOrders();
+  const allMerged = mergeOrders(remoteOrders, localOrders);
+  document.getElementById("countAll").textContent = String(allMerged.length);
+  document.getElementById("countMine").textContent = String(localOrders.length);
+
+  const sourceList = activeTab === "mine" ? localOrders.slice().reverse() : allMerged;
+  const q = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
+  displayedOrders = q
+    ? sourceList.filter(o =>
+        [o.id, o.name, o.phone, o.room, o.hostel, o.payment, o.items, o.date]
+          .some(val => String(val || "").toLowerCase().includes(q))
+      )
+    : sourceList;
+
   const ordersBox = document.getElementById("orders");
   const clearBtn = document.getElementById("clearOrdersBtn");
+  clearBtn.style.display = localOrders.length > 0 ? "inline-block" : "none";
 
-  if (orders.length === 0) {
-    clearBtn.style.display = "none";
+  if (displayedOrders.length === 0) {
     ordersBox.innerHTML = `
       <div class="empty">
-        <p>No Orders Yet 😴</p>
+        <p>${q ? "No matching orders found 🔍" : "No Orders Yet 😴"}</p>
         <a href="index.html?nav=1" class="browse-btn">Order on WhatsApp</a>
       </div>
     `;
     return;
   }
 
-  clearBtn.style.display = "inline-block";
-  ordersBox.innerHTML = orders.slice().reverse().map((order, idx) => `
-    <div class="order-card">
-      <div>
-        <div class="order-top">
-          <h2>${order.name || "Customer"}</h2>
-          <span class="order-id">${order.id || "WhatsApp Order"}</span>
+  ordersBox.innerHTML = displayedOrders.map((order, idx) => {
+    const phoneDigits = String(order.phone || "").replace(/\D/g, "");
+    const phoneHtml = order.phone
+      ? `<a class="order-phone-link" href="tel:${escHtml(phoneDigits || order.phone)}">📞 ${escHtml(order.phone)}</a>`
+      : `<span>📞 -</span>`;
+    const totalHtml = order.total != null && order.total !== ""
+      ? `<span class="order-total-tag">💰 Total: ₹${escHtml(order.total)}</span>`
+      : "";
+    return `
+      <div class="order-card">
+        <div>
+          <div class="order-top">
+            <h2>👤 ${escHtml(order.name || "Customer")}</h2>
+            <span class="order-id">${escHtml(order.id || "Order")}</span>
+          </div>
+          <div class="order-details-list">
+            <div>${phoneHtml} &nbsp;•&nbsp; 📍 ${escHtml(order.hostel ? order.hostel + ", " : "")}Room ${escHtml(order.room || "-")}</div>
+            <div>💳 ${escHtml(order.payment || "Cash")}</div>
+            <div>🛍️ ${escHtml(order.items || "")}</div>
+            ${order.note ? `<div>📝 Note: ${escHtml(order.note)}</div>` : ""}
+            ${totalHtml}
+            ${order.date ? `<div style="color:#94a3b8;font-size:12px;">🕒 ${escHtml(order.date)}</div>` : ""}
+          </div>
         </div>
-        <p style="margin-top:8px;">🛍️ ${order.items || ""}</p>
-        <p>💳 ${order.payment || "Cash"} • 📍 ${order.hostel ? order.hostel + ", " : ""}Room ${order.room || "-"}</p>
-        ${order.date ? `<p style="color:#94a3b8;font-size:12px;">🕒 ${order.date}</p>` : ""}
+        <button class="reorder-btn" onclick="reorderWhatsApp(${idx})">
+          <i class="fa-brands fa-whatsapp"></i> Reorder via WhatsApp
+        </button>
       </div>
-      <button class="reorder-btn" onclick="reorderWhatsApp(${idx})">
-        <i class="fa-brands fa-whatsapp"></i> Reorder via WhatsApp
-      </button>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 renderOrders();
+fetchLiveOrders(false);
+setInterval(function() {
+  if (!document.hidden) fetchLiveOrders(false);
+}, 15000);
+</script>
 </script>
 
 </body>

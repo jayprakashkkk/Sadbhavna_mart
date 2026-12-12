@@ -1468,6 +1468,12 @@ window.addEventListener("DOMContentLoaded", function () {
 
 <div class="top-icons">
 
+<a href="orders.html"
+class="notification-icon"
+style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;"
+title="All Live Orders"
+aria-label="All Live Orders">📋</a>
+
 <div class="notification-icon"
 onclick="openNotification()">
 
@@ -2540,8 +2546,10 @@ async function loadStock(){
       if(data && data.stock){
         stockMap = Object.assign({}, stockMap, data.stock);
         usingLiveStockApi = true;
+        try{ localStorage.setItem("sadbhavna_local_stock", JSON.stringify(stockMap)); }catch(e){}
         clampCartToStock();
         updateCart();
+        renderStockUI();
         syncStockNotifications(prevStock, stockMap, true);
         return;
       }
@@ -2987,47 +2995,60 @@ billItemLines +=
 
 }
 
-let billText =
-"🧾 *SADBHAVNA MART — DIGITAL BILL*\n" +
-"━━━━━━━━━━━━━━━━━━━━\n" +
-"🆔 *Bill No:* " + orderId + "\n" +
-"📅 *Date:* " + orderDate + "\n" +
-"━━━━━━━━━━━━━━━━━━━━\n" +
-"👤 *Customer:* " + name + "\n" +
-"🏠 *Delivery:* " + hostel + ", Room " + room + "\n" +
-"📞 *Phone:* " + phone + "\n" +
-"💳 *Payment:* " + payment + "\n" +
-(upiRef ? "🔖 *UPI Ref:* " + upiRef + "\n" : "") +
-(note ? "📝 *Note:* " + note + "\n" : "") +
-"━━━━━━━━━━━━━━━━━━━━\n" +
-"📦 *BILL ITEMS:*\n" +
-billItemLines +
-"━━━━━━━━━━━━━━━━━━━━\n" +
-"🚚 *Delivery:* FREE\n" +
-"💰 *TOTAL PAYABLE: ₹" + orderSubtotal + "*\n" +
-"━━━━━━━━━━━━━━━━━━━━\n" +
-"🙏 Thank you for ordering from Sadbhavna Mart!";
+let orderText =
+"🍟 *Sadbhavna Mart Order*\n\n" +
+"Order ID: " + orderId + "\n" +
+"Name: " + name + "\n" +
+"Room: " + room + "\n" +
+"Hostel: " + hostel + "\n" +
+"Phone: " + phone + "\n" +
+"Payment: " + payment + (upiRef ? " (Ref: " + upiRef + ")" : "") + "\n" +
+(note ? "Note: " + note + "\n" : "") +
+"\nItems:\n" +
+orderedItems.join("\n") +
+"\n\nTotal: ₹" + orderSubtotal;
 
-let order = encodeURIComponent(billText);
+let order = encodeURIComponent(orderText);
 
 for(let item in orderedMap){
   stockMap[item] = Math.max(0, getStock(item) - orderedMap[item]);
 }
-
-if(usingLiveStockApi){
-  fetch("/api/stock", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "order", items: orderedMap })
-  }).then(r => r.json()).then(d => {
-    if(d && d.stock){
-      stockMap = Object.assign({}, stockMap, d.stock);
-      renderStockUI();
-    }
-  }).catch(() => {});
-}else{
+try{
   localStorage.setItem("sadbhavna_local_stock", JSON.stringify(stockMap));
-}
+  localStorage.setItem("sadbhavna_stock_updated_at", String(Date.now()));
+}catch(e){}
+
+fetch("/api/stock", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  keepalive: true,
+  body: JSON.stringify({ action: "order", items: orderedMap })
+}).then(r => r.ok ? r.json() : null).then(d => {
+  if(d && d.stock){
+    stockMap = Object.assign({}, stockMap, d.stock);
+    usingLiveStockApi = true;
+    try{ localStorage.setItem("sadbhavna_local_stock", JSON.stringify(stockMap)); }catch(e){}
+    renderStockUI();
+  }
+}).catch(() => {});
+
+fetch("/api/orders", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  keepalive: true,
+  body: JSON.stringify({
+    id: orderId,
+    name: name,
+    room: room,
+    hostel: hostel,
+    phone: phone,
+    payment: payment + (upiRef ? " (" + upiRef + ")" : ""),
+    note: note,
+    items: orderedItems.join(", "),
+    total: orderSubtotal,
+    date: orderDate
+  })
+}).catch(() => {});
 
 const cfg = getAdminConfig();
 const waNumber = (cfg.whatsappNumber || "917209793015").replace(/\D/g, "") || "917209793015";
@@ -3946,13 +3967,13 @@ seedInitialNotifications();
 loadRemoteStoreConfig();
 loadStock();
 
-// Live background stock + store-config polling every 30s while tab is visible
+// Live background stock + store-config polling every 10s while tab is visible
 setInterval(function(){
   if(!document.hidden){
     loadRemoteStoreConfig();
     loadStock();
   }
-}, 30000);
+}, 10000);
 
 // Instant cross-tab & focus sync (when editing in Admin Console tab)
 window.addEventListener("storage", function(ev){

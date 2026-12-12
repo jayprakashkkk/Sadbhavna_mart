@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sadbhavna-mart-pwa-v15';
+const CACHE_NAME = 'sadbhavna-mart-pwa-v16';
 const APP_SHELL = [
   './',
   './index.html',
@@ -56,6 +56,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.endsWith('/stock.json') ||
+    url.pathname.endsWith('/orders.json') ||
     url.pathname.endsWith('/store-config.json')
   ) {
     event.respondWith(
