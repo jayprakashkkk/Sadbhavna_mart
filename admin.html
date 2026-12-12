@@ -1665,6 +1665,11 @@ body{
   </div>
 </div>
 
+<!-- ADMIN PARTICULAR ORDER DETAILS MODAL -->
+<div id="adminOrderDetailModal" onclick="if(event.target===this)closeAdminOrderDetails()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);z-index:1200;align-items:center;justify-content:center;padding:16px;">
+  <div id="adminOrderDetailBody" style="width:100%;max-width:460px;background:#0f172a;border:1px solid rgba(0,255,153,0.4);border-radius:20px;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,0.8);max-height:88vh;overflow-y:auto;"></div>
+</div>
+
 <script>
 const DEFAULT_ADMIN_CONFIG = {
   pin: "2026",
@@ -2315,12 +2320,65 @@ function sendBroadcastAlert() {
 }
 
 let liveOrdersCache = [];
+let adminFilteredOrders = [];
 const adminExpandedPhones = new Set();
+
+function escAdminHtml(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function toggleAdminPhoneGroup(key) {
   if (adminExpandedPhones.has(key)) adminExpandedPhones.delete(key);
   else adminExpandedPhones.add(key);
   renderRecentOrders(true);
+}
+
+function openAdminOrderDetails(idx) {
+  const o = adminFilteredOrders[idx];
+  if (!o) return;
+  const itemsList = String(o.items || "")
+    .split(/,\s*/)
+    .filter(Boolean)
+    .map(it => `<div style="padding:3px 0;">• ${escAdminHtml(it)}</div>`)
+    .join("") || "<div>-</div>";
+  const phoneDigits = String(o.phone || "").replace(/\D/g, "");
+  const body = document.getElementById("adminOrderDetailBody");
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:#00ff99;">🧾 ${escAdminHtml(o.id || "Order Details")}</div>
+        <div style="font-size:11.5px;color:#94a3b8;">${escAdminHtml(o.date || "")}</div>
+      </div>
+      <button type="button" onclick="closeAdminOrderDetails()" style="width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#fff;cursor:pointer;font-size:15px;">✕</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px dashed rgba(255,255,255,0.08);"><span style="color:#94a3b8;">Customer Name</span><strong>${escAdminHtml(o.name || "Student")}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px dashed rgba(255,255,255,0.08);"><span style="color:#94a3b8;">Phone Number</span><a href="tel:${escAdminHtml(phoneDigits || o.phone || "")}" style="color:#38bdf8;font-weight:700;text-decoration:none;">📞 ${escAdminHtml(o.phone || "-")}</a></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px dashed rgba(255,255,255,0.08);"><span style="color:#94a3b8;">Hostel &amp; Room</span><strong>${escAdminHtml(o.hostel ? o.hostel + ", " : "")}Room ${escAdminHtml(o.room || "-")}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px dashed rgba(255,255,255,0.08);"><span style="color:#94a3b8;">Payment</span><strong>${escAdminHtml(o.payment || "Cash")}</strong></div>
+    ${o.note ? `<div style="display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px dashed rgba(255,255,255,0.08);"><span style="color:#94a3b8;">Note</span><strong>${escAdminHtml(o.note)}</strong></div>` : ""}
+    <div style="margin:12px 0;padding:12px;border-radius:12px;background:rgba(2,6,23,0.72);border:1px solid rgba(255,255,255,0.08);font-size:13.5px;color:#e2e8f0;">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;font-weight:700;">Ordered Items</div>
+      ${itemsList}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800;color:#00ff99;margin-bottom:12px;">
+      <span>Total Payable</span>
+      <span>${o.total != null && o.total !== "" ? "₹" + escAdminHtml(o.total) : "-"}</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      ${phoneDigits ? `<a href="https://wa.me/${phoneDigits.length === 10 ? "91" + phoneDigits : phoneDigits}" target="_blank" style="flex:1;text-align:center;padding:11px;border-radius:11px;background:#00ff99;color:#022c22;font-weight:800;text-decoration:none;font-size:13.5px;"><i class="fa-brands fa-whatsapp"></i> Message Customer</a>` : ""}
+      <button type="button" onclick="closeAdminOrderDetails()" style="padding:11px 16px;border-radius:11px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.07);color:#fff;font-weight:700;cursor:pointer;">Close</button>
+    </div>
+  `;
+  document.getElementById("adminOrderDetailModal").style.display = "flex";
+}
+
+function closeAdminOrderDetails() {
+  document.getElementById("adminOrderDetailModal").style.display = "none";
 }
 
 async function renderRecentOrders(useCache) {
@@ -2358,23 +2416,23 @@ async function renderRecentOrders(useCache) {
   }
 
   const q = (document.getElementById("adminOrderSearch")?.value || "").trim().toLowerCase();
-  const filtered = q
+  adminFilteredOrders = q
     ? orders.filter(o => [o.id, o.name, o.phone, o.room, o.hostel, o.items].some(v => String(v || "").toLowerCase().includes(q)))
     : orders;
 
   const box = document.getElementById("ordersMiniList");
-  if (!filtered.length) {
+  if (!adminFilteredOrders.length) {
     box.innerHTML = `<div style="font-size:12.5px;color:#64748b;text-align:center;padding:18px 0;">${q ? "No matching phone number or order ID." : "No orders recorded yet."}</div>`;
     return;
   }
 
   const groups = new Map();
-  filtered.forEach(o => {
+  adminFilteredOrders.forEach((o, idx) => {
     const digits = String(o.phone || "").replace(/\D/g, "");
     const key = digits.length >= 10 ? digits.slice(-10) : (digits || "No Number");
     if (!groups.has(key)) groups.set(key, { key, displayPhone: o.phone || key, items: [], names: new Set(), total: 0 });
     const g = groups.get(key);
-    g.items.push(o);
+    g.items.push({ o, idx });
     if (o.name) g.names.add(String(o.name).trim());
     if (o.total != null && !isNaN(Number(o.total))) g.total += Number(o.total);
   });
@@ -2382,23 +2440,23 @@ async function renderRecentOrders(useCache) {
   box.innerHTML = Array.from(groups.values()).map(g => {
     const isOpen = Boolean(q) || adminExpandedPhones.has(g.key);
     const namesStr = Array.from(g.names).join(", ") || "Student";
-    const rowsHtml = g.items.map(o => `
-      <div class="order-mini-row" style="margin-top:6px;">
+    const rowsHtml = g.items.map(({ o, idx }) => `
+      <div class="order-mini-row" onclick="openAdminOrderDetails(${idx})" style="margin-top:6px;cursor:pointer;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:9px 10px;">
         <div class="order-mini-top">
-          <span>${o.id || "ORD"} • ${o.name || "Student"}${o.total ? " (₹" + o.total + ")" : ""}</span>
-          <span>${o.payment || ""}</span>
+          <span>${escAdminHtml(o.id || "ORD")} • ${escAdminHtml(o.name || "Student")}${o.total ? " (₹" + escAdminHtml(o.total) + ")" : ""}</span>
+          <span style="color:#38bdf8;font-weight:700;">👁️ Details</span>
         </div>
-        <div style="color:#cbd5e1;">${o.items || ""}</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">📞 ${o.phone || "-"} • 🏠 ${o.hostel || ""} Room ${o.room || ""} • ${o.date || ""}</div>
+        <div style="color:#cbd5e1;margin-top:3px;">${escAdminHtml(o.items || "")}</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:3px;">💳 ${escAdminHtml(o.payment || "Cash")} • 🏠 ${escAdminHtml(o.hostel || "")} Room ${escAdminHtml(o.room || "")} • ${escAdminHtml(o.date || "")}</div>
       </div>
     `).join("");
 
     return `
       <div style="border:1px solid rgba(0,255,153,0.2);border-radius:12px;margin-bottom:8px;overflow:hidden;background:rgba(2,6,23,0.5);">
-        <button type="button" onclick="toggleAdminPhoneGroup('${g.key}')" style="width:100%;border:none;background:rgba(255,255,255,0.03);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;gap:8px;">
+        <button type="button" onclick="toggleAdminPhoneGroup('${escAdminHtml(g.key)}')" style="width:100%;border:none;background:rgba(255,255,255,0.03);color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left;gap:8px;">
           <div style="min-width:0;">
-            <div style="font-weight:800;color:#00ff99;font-size:13.5px;">📞 ${g.displayPhone}${g.total ? " • ₹" + g.total : ""}</div>
-            <div style="font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👤 ${namesStr}</div>
+            <div style="font-weight:800;color:#00ff99;font-size:13.5px;">📞 ${escAdminHtml(g.displayPhone)}${g.total ? " • ₹" + g.total : ""}</div>
+            <div style="font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">👤 ${escAdminHtml(namesStr)}</div>
           </div>
           <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(0,255,153,0.14);color:#00ff99;white-space:nowrap;">${g.items.length} ${g.items.length === 1 ? "Order" : "Orders"} ${isOpen ? "▲" : "▼"}</span>
         </button>

@@ -468,23 +468,15 @@ body{
 
 <div class="header">
   <div class="header-left">
-    <a href="index.html?nav=1" aria-label="Back to Home"><i class="fa-solid fa-arrow-left"></i></a>
-    <h1>📦 All Orders</h1>
+    <a href="profile.html" aria-label="Back to Profile"><i class="fa-solid fa-arrow-left"></i></a>
+    <h1>📦 My Orders</h1>
   </div>
-  <button class="clear-btn" id="clearOrdersBtn" onclick="clearOrders()" style="display:none;">Clear My Device</button>
+  <button class="clear-btn" id="clearOrdersBtn" onclick="clearOrders()" style="display:none;">Clear History</button>
 </div>
 
 <div class="orders-toolbar">
   <div class="orders-search-row">
-    <input type="search" id="orderSearchInput" class="orders-search" placeholder="Search by Phone Number or Order ID (e.g. ORD-64162)..." oninput="renderOrders()">
-    <button type="button" class="refresh-btn" onclick="fetchLiveOrders(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
-  </div>
-  <div class="orders-tabs-row">
-    <div class="orders-tabs">
-      <button type="button" class="tab-pill active" id="tabAll" onclick="setOrderTab('all')">🌐 All Live Orders (<span id="countAll">0</span>)</button>
-      <button type="button" class="tab-pill" id="tabMine" onclick="setOrderTab('mine')">📱 My Device (<span id="countMine">0</span>)</button>
-    </div>
-    <span class="live-badge offline" id="liveSyncBadge">Syncing...</span>
+    <input type="search" id="orderSearchInput" class="orders-search" placeholder="Search your Order ID or item..." oninput="renderOrders()">
   </div>
 </div>
 
@@ -625,11 +617,7 @@ async function fetchLiveOrders(showSpin) {
 
 function renderOrders() {
   const localOrders = getLocalOrders();
-  const allMerged = mergeOrders(remoteOrders, localOrders);
-  document.getElementById("countAll").textContent = String(allMerged.length);
-  document.getElementById("countMine").textContent = String(localOrders.length);
-
-  const sourceList = activeTab === "mine" ? localOrders.slice().reverse() : allMerged;
+  const sourceList = localOrders.slice().reverse();
   const q = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
   displayedOrders = q
     ? sourceList.filter(o =>
@@ -645,89 +633,45 @@ function renderOrders() {
   if (displayedOrders.length === 0) {
     ordersBox.innerHTML = `
       <div class="empty">
-        <p>${q ? "No matching phone number or order ID found 🔍" : "No Orders Yet 😴"}</p>
+        <p>${q ? "No matching order found 🔍" : "No Orders Yet 😴"}</p>
         <a href="index.html?nav=1" class="browse-btn">Order on WhatsApp</a>
       </div>
     `;
     return;
   }
 
-  // Group all matching orders by 10-digit phone number
-  const groupsMap = new Map();
-  displayedOrders.forEach((order, idx) => {
-    const phoneKey = normalizePhoneKey(order.phone);
-    if (!groupsMap.has(phoneKey)) {
-      groupsMap.set(phoneKey, {
-        phoneKey,
-        displayPhone: order.phone || phoneKey,
-        orders: [],
-        names: new Set(),
-        totalSpent: 0
-      });
-    }
-    const g = groupsMap.get(phoneKey);
-    g.orders.push({ order, idx });
-    if (order.name) g.names.add(String(order.name).trim());
-    if (order.total != null && !isNaN(Number(order.total))) g.totalSpent += Number(order.total);
-  });
-
-  const groups = Array.from(groupsMap.values());
-  ordersBox.innerHTML = groups.map(g => {
-    const isOpen = Boolean(q) || expandedPhones.has(g.phoneKey);
-    const namesSummary = Array.from(g.names).join(", ") || "Customer";
-    const cardsHtml = g.orders.map(({ order, idx }) => {
-      const phoneDigits = String(order.phone || "").replace(/\D/g, "");
-      const phoneHtml = order.phone
-        ? `<a class="order-phone-link" href="tel:${escHtml(phoneDigits || order.phone)}">📞 ${escHtml(order.phone)}</a>`
-        : `<span>📞 -</span>`;
-      const totalHtml = order.total != null && order.total !== ""
-        ? `<span class="order-total-tag">💰 Total: ₹${escHtml(order.total)}</span>`
-        : "";
-      const isIdMatch = q && String(order.id || "").toLowerCase().includes(q);
-      return `
-        <div class="order-card${isIdMatch ? " match-highlight" : ""}" style="margin-bottom:0;">
-          <div>
-            <div class="order-top">
-              <h2>👤 ${escHtml(order.name || "Customer")}</h2>
-              <span class="order-id">${escHtml(order.id || "Order")}</span>
-            </div>
-            <div class="order-details-list">
-              <div>${phoneHtml} &nbsp;•&nbsp; 📍 ${escHtml(order.hostel ? order.hostel + ", " : "")}Room ${escHtml(order.room || "-")}</div>
-              <div>💳 ${escHtml(order.payment || "Cash")}</div>
-              <div>🛍️ ${escHtml(order.items || "")}</div>
-              ${order.note ? `<div>📝 Note: ${escHtml(order.note)}</div>` : ""}
-              ${totalHtml}
-              ${order.date ? `<div style="color:#94a3b8;font-size:12px;">🕒 ${escHtml(order.date)}</div>` : ""}
-            </div>
+  ordersBox.innerHTML = displayedOrders.map((order, idx) => {
+    const phoneDigits = String(order.phone || "").replace(/\D/g, "");
+    const phoneHtml = order.phone
+      ? `<a class="order-phone-link" href="tel:${escHtml(phoneDigits || order.phone)}">📞 ${escHtml(order.phone)}</a>`
+      : `<span>📞 -</span>`;
+    const totalHtml = order.total != null && order.total !== ""
+      ? `<span class="order-total-tag">💰 Total: ₹${escHtml(order.total)}</span>`
+      : "";
+    return `
+      <div class="order-card">
+        <div>
+          <div class="order-top">
+            <h2>👤 ${escHtml(order.name || "Customer")}</h2>
+            <span class="order-id">${escHtml(order.id || "Order")}</span>
           </div>
-          <div class="order-card-actions">
-            <button type="button" class="details-btn" onclick="openOrderDetails(${idx})">
-              <i class="fa-solid fa-eye"></i> View Details
-            </button>
-            <button type="button" class="reorder-btn" onclick="reorderWhatsApp(${idx})">
-              <i class="fa-brands fa-whatsapp"></i> Reorder
-            </button>
+          <div class="order-details-list">
+            <div>${phoneHtml} &nbsp;•&nbsp; 📍 ${escHtml(order.hostel ? order.hostel + ", " : "")}Room ${escHtml(order.room || "-")}</div>
+            <div>💳 ${escHtml(order.payment || "Cash")}</div>
+            <div>🛍️ ${escHtml(order.items || "")}</div>
+            ${order.note ? `<div>📝 Note: ${escHtml(order.note)}</div>` : ""}
+            ${totalHtml}
+            ${order.date ? `<div style="color:#94a3b8;font-size:12px;">🕒 ${escHtml(order.date)}</div>` : ""}
           </div>
         </div>
-      `;
-    }).join("");
-
-    return `
-      <div class="phone-group-card${isOpen ? " open" : ""}">
-        <button type="button" class="phone-group-head" onclick="togglePhoneGroup('${escHtml(g.phoneKey)}')">
-          <div class="phone-group-left">
-            <div class="phone-group-num">
-              <span>📞 ${escHtml(g.displayPhone)}</span>
-              ${g.totalSpent > 0 ? `<span style="font-size:12px;color:#cbd5e1;font-weight:600;">• ₹${g.totalSpent}</span>` : ""}
-            </div>
-            <div class="phone-group-names">👤 ${escHtml(namesSummary)}</div>
-          </div>
-          <div class="phone-group-right">
-            <span class="phone-count-pill">${g.orders.length} ${g.orders.length === 1 ? "Order" : "Orders"}</span>
-            <i class="fa-solid fa-chevron-down phone-group-chevron"></i>
-          </div>
-        </button>
-        <div class="phone-group-body">${cardsHtml}</div>
+        <div class="order-card-actions">
+          <button type="button" class="details-btn" onclick="openOrderDetails(${idx})">
+            <i class="fa-solid fa-eye"></i> View Details
+          </button>
+          <button type="button" class="reorder-btn" onclick="reorderWhatsApp(${idx})">
+            <i class="fa-brands fa-whatsapp"></i> Reorder
+          </button>
+        </div>
       </div>
     `;
   }).join("");
@@ -775,10 +719,6 @@ function closeOrderDetails() {
 }
 
 renderOrders();
-fetchLiveOrders(false);
-setInterval(function() {
-  if (!document.hidden) fetchLiveOrders(false);
-}, 15000);
 </script>
 </script>
 
