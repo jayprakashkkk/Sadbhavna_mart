@@ -132,6 +132,88 @@ body{
   color:#00ff99;
   font-size:14px;
 }
+.phone-group-card{
+  background:rgba(15,23,42,0.88);
+  border:1px solid rgba(0,255,153,0.22);
+  border-radius:18px;
+  overflow:hidden;
+  margin-bottom:14px;
+  box-shadow:0 10px 26px rgba(0,0,0,0.35);
+}
+.phone-group-head{
+  width:100%;
+  border:none;
+  background:rgba(255,255,255,0.03);
+  color:#fff;
+  padding:15px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  cursor:pointer;
+  text-align:left;
+}
+.phone-group-left{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+.phone-group-num{
+  font-size:17px;
+  font-weight:800;
+  color:#00ff99;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.phone-group-names{
+  font-size:12.5px;
+  color:#cbd5e1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:65vw;
+}
+.phone-group-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+.phone-count-pill{
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(0,255,153,0.14);
+  border:1px solid rgba(0,255,153,0.35);
+  color:#00ff99;
+  font-size:12px;
+  font-weight:800;
+}
+.phone-group-chevron{
+  color:#94a3b8;
+  transition:transform 0.25s ease;
+}
+.phone-group-card.open .phone-group-chevron{
+  transform:rotate(180deg);
+  color:#00ff99;
+}
+.phone-group-body{
+  display:none;
+  padding:12px 14px 14px;
+  border-top:1px solid rgba(255,255,255,0.08);
+  background:rgba(2,6,23,0.55);
+  flex-direction:column;
+  gap:12px;
+}
+.phone-group-card.open .phone-group-body{
+  display:flex;
+}
+.order-card.match-highlight{
+  border-color:#00ff99;
+  box-shadow:0 0 0 2px rgba(0,255,153,0.28);
+}
 .header{
   display:flex;
   justify-content:space-between;
@@ -295,7 +377,7 @@ body{
 
 <div class="orders-toolbar">
   <div class="orders-search-row">
-    <input type="search" id="orderSearchInput" class="orders-search" placeholder="Search order ID, name, phone, room, item..." oninput="renderOrders()">
+    <input type="search" id="orderSearchInput" class="orders-search" placeholder="Search by Phone Number or Order ID (e.g. ORD-64162)..." oninput="renderOrders()">
     <button type="button" class="refresh-btn" onclick="fetchLiveOrders(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
   </div>
   <div class="orders-tabs-row">
@@ -335,6 +417,19 @@ let remoteOrders = [];
 let activeTab = "all";
 let displayedOrders = [];
 let usingLiveOrdersApi = false;
+const expandedPhones = new Set();
+
+function normalizePhoneKey(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length >= 10) return digits.slice(-10);
+  return digits || "No Number";
+}
+
+function togglePhoneGroup(phoneKey) {
+  if (expandedPhones.has(phoneKey)) expandedPhones.delete(phoneKey);
+  else expandedPhones.add(phoneKey);
+  renderOrders();
+}
 
 function escHtml(v) {
   return String(v == null ? "" : v)
@@ -447,40 +542,84 @@ function renderOrders() {
   if (displayedOrders.length === 0) {
     ordersBox.innerHTML = `
       <div class="empty">
-        <p>${q ? "No matching orders found 🔍" : "No Orders Yet 😴"}</p>
+        <p>${q ? "No matching phone number or order ID found 🔍" : "No Orders Yet 😴"}</p>
         <a href="index.html?nav=1" class="browse-btn">Order on WhatsApp</a>
       </div>
     `;
     return;
   }
 
-  ordersBox.innerHTML = displayedOrders.map((order, idx) => {
-    const phoneDigits = String(order.phone || "").replace(/\D/g, "");
-    const phoneHtml = order.phone
-      ? `<a class="order-phone-link" href="tel:${escHtml(phoneDigits || order.phone)}">📞 ${escHtml(order.phone)}</a>`
-      : `<span>📞 -</span>`;
-    const totalHtml = order.total != null && order.total !== ""
-      ? `<span class="order-total-tag">💰 Total: ₹${escHtml(order.total)}</span>`
-      : "";
-    return `
-      <div class="order-card">
-        <div>
-          <div class="order-top">
-            <h2>👤 ${escHtml(order.name || "Customer")}</h2>
-            <span class="order-id">${escHtml(order.id || "Order")}</span>
+  // Group all matching orders by 10-digit phone number
+  const groupsMap = new Map();
+  displayedOrders.forEach((order, idx) => {
+    const phoneKey = normalizePhoneKey(order.phone);
+    if (!groupsMap.has(phoneKey)) {
+      groupsMap.set(phoneKey, {
+        phoneKey,
+        displayPhone: order.phone || phoneKey,
+        orders: [],
+        names: new Set(),
+        totalSpent: 0
+      });
+    }
+    const g = groupsMap.get(phoneKey);
+    g.orders.push({ order, idx });
+    if (order.name) g.names.add(String(order.name).trim());
+    if (order.total != null && !isNaN(Number(order.total))) g.totalSpent += Number(order.total);
+  });
+
+  const groups = Array.from(groupsMap.values());
+  ordersBox.innerHTML = groups.map(g => {
+    const isOpen = Boolean(q) || expandedPhones.has(g.phoneKey);
+    const namesSummary = Array.from(g.names).join(", ") || "Customer";
+    const cardsHtml = g.orders.map(({ order, idx }) => {
+      const phoneDigits = String(order.phone || "").replace(/\D/g, "");
+      const phoneHtml = order.phone
+        ? `<a class="order-phone-link" href="tel:${escHtml(phoneDigits || order.phone)}">📞 ${escHtml(order.phone)}</a>`
+        : `<span>📞 -</span>`;
+      const totalHtml = order.total != null && order.total !== ""
+        ? `<span class="order-total-tag">💰 Total: ₹${escHtml(order.total)}</span>`
+        : "";
+      const isIdMatch = q && String(order.id || "").toLowerCase().includes(q);
+      return `
+        <div class="order-card${isIdMatch ? " match-highlight" : ""}" style="margin-bottom:0;">
+          <div>
+            <div class="order-top">
+              <h2>👤 ${escHtml(order.name || "Customer")}</h2>
+              <span class="order-id">${escHtml(order.id || "Order")}</span>
+            </div>
+            <div class="order-details-list">
+              <div>${phoneHtml} &nbsp;•&nbsp; 📍 ${escHtml(order.hostel ? order.hostel + ", " : "")}Room ${escHtml(order.room || "-")}</div>
+              <div>💳 ${escHtml(order.payment || "Cash")}</div>
+              <div>🛍️ ${escHtml(order.items || "")}</div>
+              ${order.note ? `<div>📝 Note: ${escHtml(order.note)}</div>` : ""}
+              ${totalHtml}
+              ${order.date ? `<div style="color:#94a3b8;font-size:12px;">🕒 ${escHtml(order.date)}</div>` : ""}
+            </div>
           </div>
-          <div class="order-details-list">
-            <div>${phoneHtml} &nbsp;•&nbsp; 📍 ${escHtml(order.hostel ? order.hostel + ", " : "")}Room ${escHtml(order.room || "-")}</div>
-            <div>💳 ${escHtml(order.payment || "Cash")}</div>
-            <div>🛍️ ${escHtml(order.items || "")}</div>
-            ${order.note ? `<div>📝 Note: ${escHtml(order.note)}</div>` : ""}
-            ${totalHtml}
-            ${order.date ? `<div style="color:#94a3b8;font-size:12px;">🕒 ${escHtml(order.date)}</div>` : ""}
-          </div>
+          <button class="reorder-btn" onclick="reorderWhatsApp(${idx})">
+            <i class="fa-brands fa-whatsapp"></i> Reorder via WhatsApp
+          </button>
         </div>
-        <button class="reorder-btn" onclick="reorderWhatsApp(${idx})">
-          <i class="fa-brands fa-whatsapp"></i> Reorder via WhatsApp
+      `;
+    }).join("");
+
+    return `
+      <div class="phone-group-card${isOpen ? " open" : ""}">
+        <button type="button" class="phone-group-head" onclick="togglePhoneGroup('${escHtml(g.phoneKey)}')">
+          <div class="phone-group-left">
+            <div class="phone-group-num">
+              <span>📞 ${escHtml(g.displayPhone)}</span>
+              ${g.totalSpent > 0 ? `<span style="font-size:12px;color:#cbd5e1;font-weight:600;">• ₹${g.totalSpent}</span>` : ""}
+            </div>
+            <div class="phone-group-names">👤 ${escHtml(namesSummary)}</div>
+          </div>
+          <div class="phone-group-right">
+            <span class="phone-count-pill">${g.orders.length} ${g.orders.length === 1 ? "Order" : "Orders"}</span>
+            <i class="fa-solid fa-chevron-down phone-group-chevron"></i>
+          </div>
         </button>
+        <div class="phone-group-body">${cardsHtml}</div>
       </div>
     `;
   }).join("");
