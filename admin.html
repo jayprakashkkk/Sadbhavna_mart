@@ -1346,7 +1346,7 @@ body{
 
   <div class="admin-workspace">
     <!-- SIDEBAR V11 -->
-    <aside class="v11-sidebar" id="v11Sidebar" aria-label="Admin Tabs">
+    <aside class="v11-sidebar collapsed" id="v11Sidebar" aria-label="Admin Tabs">
       <div class="v11-sidebar-main">
         <div class="v11-ws-head">
           <div class="v11-ws-brand" onclick="toggleSidebarCollapse()">
@@ -3033,6 +3033,23 @@ function toggleSidebarCollapse() {
   }
   sb.classList.toggle("collapsed");
 }
+
+(function setupSidebarHoverExpand() {
+  const sb = document.getElementById("v11Sidebar");
+  if (!sb) return;
+  let leaveTimer = null;
+  sb.addEventListener("mouseenter", function () {
+    if (window.innerWidth <= 920) return;
+    if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = null; }
+    sb.classList.remove("collapsed");
+  });
+  sb.addEventListener("mouseleave", function () {
+    if (window.innerWidth <= 920) return;
+    leaveTimer = setTimeout(function () {
+      sb.classList.add("collapsed");
+    }, 60);
+  });
+})();
 
 function toggleMobileSidebar(forceOpen) {
   const sb = document.getElementById("v11Sidebar");
