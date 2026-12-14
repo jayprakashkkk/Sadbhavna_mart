@@ -9,6 +9,7 @@
 
 <meta name="viewport"
 content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>if(!localStorage.getItem("sadbhavna_user_phone")){window.location.replace("login.html?next="+encodeURIComponent((location.pathname.split("/").pop()||"index.html")+location.search));}</script>
 
 <title>Sadbhavna Mart</title>
 <link rel="manifest" href="manifest.json">
@@ -1468,10 +1469,6 @@ window.addEventListener("DOMContentLoaded", function () {
 <h1 data-i18n="brandTitle">🍟 Sadbhavna Mart</h1>
 
 <div class="top-icons">
-
-<a href="login.html" id="headerLoginPill" style="text-decoration:none;border:1px solid rgba(0,255,153,0.35);background:rgba(0,255,153,0.12);color:#00ff99;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;">
-  <i class="fa-solid fa-right-to-bracket"></i> <span>Login</span>
-</a>
 
 <div class="notification-icon"
 onclick="openNotification()">

@@ -155,11 +155,7 @@
       localStorage.removeItem("sadbhavna_favs");
       localStorage.removeItem("sadbhavna_cart");
     } catch (e) {}
-    updateHeaderLoginPill();
-    showWelcomeToast("Signed out. You can sign in anytime with your phone number.");
-    if (typeof window.onSadbhavnaAuthChange === "function") {
-      window.onSadbhavnaAuthChange(null, [], false);
-    }
+    window.location.replace("login.html");
   }
 
   function updateHeaderLoginPill() {
@@ -167,15 +163,29 @@
     if (!pill) return;
     const phone = getPhone();
     if (phone) {
-      pill.innerHTML = `<i class="fa-solid fa-user-check"></i> <span>${phone.slice(-4)}</span>`;
-      pill.title = "Signed in: " + phone;
+      pill.href = "profile.html";
+      pill.innerHTML = `<i class="fa-solid fa-user"></i>`;
+      pill.title = "My Account";
     } else {
+      pill.href = "login.html";
       pill.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> <span>Login</span>`;
-      pill.title = "Sign in with Phone";
+      pill.title = "Sign in";
     }
   }
 
+  function enforceLoginGuard() {
+    const p = window.location.pathname.toLowerCase();
+    const isPublicAuthExempt = p.endsWith("/login.html") || p.endsWith("/login") || p.endsWith("/admin.html") || p.endsWith("/admin") || p.endsWith("/terms.html") || p.endsWith("/terms");
+    if (!isPublicAuthExempt && getPhone().length !== 10) {
+      const current = (window.location.pathname.split("/").pop() || "index.html") + window.location.search;
+      window.location.replace("login.html?next=" + encodeURIComponent(current));
+      return false;
+    }
+    return true;
+  }
+
   async function init() {
+    if (!enforceLoginGuard()) return;
     updateHeaderLoginPill();
     const phone = getPhone();
     if (phone.length === 10) {
