@@ -1,7 +1,8 @@
-const CACHE_NAME = 'sadbhavna-mart-pwa-v29';
+const CACHE_NAME = 'sadbhavna-mart-pwa-v30';
 const APP_SHELL = [
   './',
   './index.html',
+  './login.html',
   './manifest.json',
   './nav-bar.css',
   './pwa.js',

@@ -808,13 +808,13 @@ function renderAuthStatus() {
 function handleProfileAuthClick() {
   const phone = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
   if (phone) {
-    if (confirm("Logout from " + phone + "? (Your data stays safely synced on your number)")) {
+    if (confirm("Sign out from " + phone + "? Your data stays safely synced to your phone number.")) {
       window.SadbhavnaAuth.logout();
       renderAuthStatus();
       loadStatsAndProfile();
     }
-  } else if (window.SadbhavnaAuth) {
-    window.SadbhavnaAuth.openLoginModal();
+  } else {
+    window.location.href = "login.html?next=" + encodeURIComponent("profile.html");
   }
 }
 
