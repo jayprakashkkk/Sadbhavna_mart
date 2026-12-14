@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Sign In — Sadbhavna Mart</title>
+<title>Login — Sadbhavna Mart</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#00ff99">
 <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
@@ -14,6 +14,14 @@
 <script src="auth.js" defer></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
+:root{
+  --pine-0:#020617;
+  --pine-1:#07241c;
+  --pine-2:#0d382b;
+  --emerald:#00ff99;
+  --emerald-soft:#10b981;
+  --mint:#d1fae5;
+}
 *{
   margin:0;
   padding:0;
@@ -29,196 +37,549 @@ html,body{
 body{
   min-height:100vh;
   background:
-    radial-gradient(circle at 15% 15%, rgba(0,255,153,0.14), transparent 38%),
-    radial-gradient(circle at 85% 20%, rgba(56,189,248,0.12), transparent 40%),
-    linear-gradient(155deg,#000000 0%,#020617 48%,#0b1120 100%);
+    radial-gradient(circle at 14% 18%, rgba(0,255,153,0.16), transparent 40%),
+    radial-gradient(circle at 86% 80%, rgba(16,185,129,0.14), transparent 42%),
+    linear-gradient(145deg,#000000 0%,var(--pine-0) 42%,var(--pine-1) 100%);
   color:#f8fafc;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  position:relative;
+}
+
+/* Subtle decorative background circles like the reel stage */
+.stage-orb{
+  position:fixed;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(0,255,153,0.1), transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+.stage-orb.one{width:420px;height:420px;top:-120px;left:-110px;}
+.stage-orb.two{width:360px;height:360px;bottom:-100px;right:-80px;}
+
+/* Wide Split Liquid Card */
+.auth-card{
+  position:relative;
+  z-index:2;
+  width:100%;
+  max-width:900px;
+  min-height:540px;
+  border-radius:24px;
+  background:linear-gradient(150deg, var(--pine-2) 0%, var(--pine-1) 55%, #041510 100%);
+  border:1px solid rgba(0,255,153,0.28);
+  box-shadow:0 28px 80px rgba(0,0,0,0.75), 0 0 42px rgba(0,255,153,0.08);
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  animation:cardReveal 0.45s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* Liquid Rows Canvas/SVG Overlay */
+.liquid-layer{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  overflow:hidden;
+}
+.liquid-row{
+  position:absolute;
+  left:0;
+  width:52%;
+  background:#ffffff;
+  will-change:transform, width, border-radius;
+}
+
+/* Left & Right Content Halves */
+.half-panel{
+  position:relative;
+  z-index:3;
+  padding:34px 36px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transition:opacity 0.24s ease, transform 0.28s cubic-bezier(0.22,1,0.36,1);
+}
+.half-panel.hidden-state{
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(8px);
+}
+
+/* White Illustration Panel */
+.brand-panel{
+  color:#064e3b;
+}
+.brand-panel.on-right{
+  grid-column:2;
+  grid-row:1;
+  text-align:right;
+  align-items:flex-end;
+}
+.brand-panel.on-left{
+  grid-column:1;
+  grid-row:1;
+  align-items:flex-start;
+}
+.crest-row{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+}
+.crest-badge{
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#047857,#064e3b);
+  color:#00ff99;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  box-shadow:0 6px 16px rgba(4,120,87,0.25);
+}
+.crest-title{
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:21px;
+  font-weight:700;
+  color:#064e3b;
+  line-height:1.1;
+}
+.crest-sub{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+  color:#059669;
+}
+
+.scene-wrap{
+  width:100%;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  padding:20px;
+  margin:14px 0;
 }
-.login-card{
-  width:100%;
-  max-width:420px;
-  background:rgba(15,23,42,0.86);
-  backdrop-filter:blur(22px);
-  -webkit-backdrop-filter:blur(22px);
-  border:1px solid rgba(0,255,153,0.3);
-  border-radius:26px;
-  padding:32px 24px;
-  box-shadow:0 24px 64px rgba(0,0,0,0.7), 0 0 36px rgba(0,255,153,0.08);
-  text-align:center;
-  animation:fadeUp 0.32s cubic-bezier(0.22,1,0.36,1);
-}
-.login-badge{
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  padding:6px 13px;
-  border-radius:999px;
-  background:rgba(0,255,153,0.12);
-  border:1px solid rgba(0,255,153,0.32);
-  color:#00ff99;
-  font-size:12px;
-  font-weight:700;
-  margin-bottom:16px;
-}
-.login-icon{
-  width:62px;
-  height:62px;
-  margin:0 auto 14px;
-  border-radius:18px;
-  background:linear-gradient(135deg,rgba(0,255,153,0.22),rgba(56,189,248,0.15));
-  border:1px solid rgba(0,255,153,0.45);
-  color:#00ff99;
+.scene-circle{
+  width:210px;
+  height:210px;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 42%, #ecfdf5 0%, #d1fae5 72%, #a7f3d0 100%);
+  border:2px solid rgba(5,150,105,0.18);
   display:flex;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
-  font-size:26px;
-}
-.login-card h1{
-  font-size:24px;
-  font-weight:800;
-  color:#fff;
-  margin-bottom:8px;
-}
-.login-sub{
-  font-size:13.5px;
-  color:#94a3b8;
-  line-height:1.5;
-  margin-bottom:22px;
-}
-.phone-field{
-  display:flex;
-  align-items:center;
-  background:rgba(2,6,23,0.85);
-  border:1px solid rgba(255,255,255,0.16);
-  border-radius:14px;
+  position:relative;
   overflow:hidden;
-  margin-bottom:10px;
-  transition:border-color 0.2s, box-shadow 0.2s;
+  box-shadow:inset 0 0 24px rgba(16,185,129,0.12);
 }
-.phone-field:focus-within{
-  border-color:#00ff99;
-  box-shadow:0 0 0 3px rgba(0,255,153,0.15);
+.snow-dot{
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#ffffff;
+  opacity:0.85;
+  animation:floatDot 4s ease-in-out infinite;
 }
-.phone-prefix{
-  padding:14px 12px 14px 15px;
-  font-size:15px;
-  font-weight:700;
-  color:#00ff99;
-  border-right:1px solid rgba(255,255,255,0.1);
-  user-select:none;
-}
-.phone-input{
-  flex:1;
-  min-width:0;
-  border:none;
-  background:transparent;
-  color:#fff;
-  padding:14px;
-  font-size:16px;
-  font-weight:700;
-  letter-spacing:1px;
-  outline:none;
-}
-.phone-input::placeholder{
+.brand-foot{
+  font-size:11px;
   color:#64748b;
-  font-weight:500;
-  letter-spacing:normal;
+  line-height:1.45;
 }
-.err-msg{
-  min-height:20px;
-  color:#f87171;
+
+/* Form Panel (Dark Pine/Emerald Side) */
+.form-panel{
+  color:#f8fafc;
+  justify-content:center;
+}
+.form-panel.on-right{
+  grid-column:2;
+  grid-row:1;
+}
+.form-panel.on-left{
+  grid-column:1;
+  grid-row:1;
+}
+.form-heading{
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:32px;
+  font-weight:700;
+  color:#ecfdf5;
+  text-align:center;
+  margin-bottom:6px;
+}
+.form-caption{
   font-size:12.5px;
-  font-weight:600;
-  margin-bottom:10px;
+  color:#a7f3d0;
+  text-align:center;
+  margin-bottom:20px;
+  opacity:0.88;
 }
-.submit-btn{
+.field-label{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:#d1fae5;
+  margin:10px 0 6px 8px;
+}
+.pill-input{
   width:100%;
-  padding:14px;
+  padding:12px 16px;
+  border-radius:9999px;
+  border:1px solid rgba(255,255,255,0.22);
+  background:rgba(2,18,14,0.65);
+  color:#ffffff;
+  font-size:15px;
+  outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.pill-input::placeholder{
+  color:#6ee7b7;
+  opacity:0.55;
+}
+.pill-input:focus{
+  border-color:var(--emerald);
+  background:rgba(2,18,14,0.9);
+  box-shadow:0 0 0 3px rgba(0,255,153,0.16);
+}
+.cta-btn{
+  width:100%;
+  margin-top:16px;
+  padding:13px 18px;
   border:none;
-  border-radius:14px;
-  background:linear-gradient(90deg,#00ff99,#10b981);
+  border-radius:9999px;
+  background:linear-gradient(90deg,#10b981,#00ff99);
   color:#022c22;
-  font-size:15.5px;
+  font-size:15px;
   font-weight:800;
   cursor:pointer;
   box-shadow:0 10px 24px rgba(0,255,153,0.22);
-  transition:transform 0.16s, opacity 0.2s;
+  transition:transform 0.16s, filter 0.2s;
 }
-.submit-btn:active{transform:scale(0.98);}
-.submit-btn:disabled{opacity:0.65;cursor:wait;}
-.welcome-box{
-  display:none;
+.cta-btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
+.cta-btn:active{transform:scale(0.98);}
+.cta-btn:disabled{opacity:0.65;cursor:wait;}
+
+.switch-row{
   margin-top:16px;
-  padding:13px 15px;
-  border-radius:14px;
-  background:rgba(0,255,153,0.14);
-  border:1px solid rgba(0,255,153,0.4);
+  text-align:center;
+  font-size:13px;
+  color:#cbd5e1;
+}
+.switch-link{
+  position:relative;
+  background:none;
+  border:none;
   color:#00ff99;
-  font-size:14px;
+  font-size:13px;
   font-weight:700;
+  text-decoration:underline;
+  cursor:pointer;
+  padding:2px 4px;
 }
-.back-link{
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  margin-top:18px;
-  color:#94a3b8;
-  text-decoration:none;
-  font-size:13.5px;
+.form-err{
+  min-height:18px;
+  margin-top:8px;
+  font-size:12.5px;
   font-weight:600;
+  color:#fca5a5;
+  text-align:center;
 }
-.back-link:hover{color:#fff;}
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(10px);}
-  to{opacity:1;transform:translateY(0);}
+.welcome-banner{
+  display:none;
+  margin-top:12px;
+  padding:11px 14px;
+  border-radius:14px;
+  background:rgba(0,255,153,0.16);
+  border:1px solid rgba(0,255,153,0.45);
+  color:#00ff99;
+  font-size:13.5px;
+  font-weight:700;
+  text-align:center;
+}
+.form-foot{
+  margin-top:20px;
+  text-align:center;
+  font-size:11.5px;
+  color:#94a3b8;
+  line-height:1.55;
+}
+.form-foot a{
+  color:#a7f3d0;
+  text-decoration:underline;
+}
+
+/* Click Ripple Effect like the reel */
+.click-ripple{
+  position:fixed;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:2px solid rgba(0,255,153,0.75);
+  background:rgba(0,255,153,0.2);
+  transform:translate(-50%,-50%) scale(0.2);
+  pointer-events:none;
+  z-index:999;
+  animation:ripplePop 0.45s ease-out forwards;
+}
+
+@keyframes ripplePop{
+  to{transform:translate(-50%,-50%) scale(2.6);opacity:0;}
+}
+@keyframes cardReveal{
+  from{opacity:0;transform:scale(0.97) translateY(10px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+@keyframes floatDot{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-8px);}
+}
+
+/* Mobile Responsive Layout */
+@media screen and (max-width:767px){
+  body{padding:12px;}
+  .auth-card{
+    grid-template-columns:1fr;
+    min-height:auto;
+    border-radius:22px;
+  }
+  .liquid-layer{display:none;}
+  .brand-panel{
+    grid-column:1 !important;
+    grid-row:1 !important;
+    background:#ffffff;
+    padding:20px 20px 16px;
+    align-items:center !important;
+    text-align:center !important;
+  }
+  .scene-circle{width:128px;height:128px;}
+  .brand-foot{display:none;}
+  .form-panel{
+    grid-column:1 !important;
+    grid-row:2 !important;
+    padding:22px 20px 26px;
+  }
+  .pill-input{font-size:16px !important;}
+  .form-heading{font-size:27px;}
 }
 </style>
 </head>
 
 <body>
+<div class="stage-orb one"></div>
+<div class="stage-orb two"></div>
 
-<div class="login-card">
-  <div class="login-badge"><i class="fa-solid fa-bolt"></i> Instant Phone Login • No OTP</div>
-  <div class="login-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
-  <h1>Sadbhavna Mart</h1>
-  <p class="login-sub">Enter your 10-digit mobile number to sync your profile, wishlist, cart, and order history across all devices.</p>
+<div class="auth-card" id="authCard">
+  <!-- Staggered Liquid White Rows -->
+  <div class="liquid-layer" id="liquidLayer" aria-hidden="true"></div>
 
-  <div class="phone-field">
-    <span class="phone-prefix">+91</span>
-    <input type="tel" id="loginPhoneInput" class="phone-input" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" autofocus>
+  <!-- WHITE BRAND / ILLUSTRATION HALF -->
+  <div class="half-panel brand-panel on-left" id="brandPanel">
+    <div class="crest-row">
+      <div class="crest-badge"><i class="fa-solid fa-bolt"></i></div>
+      <div>
+        <div class="crest-title">Sadbhavna</div>
+        <div class="crest-sub">Hostel Quick-Commerce</div>
+      </div>
+    </div>
+
+    <div class="scene-wrap">
+      <div class="scene-circle">
+        <span class="snow-dot" style="top:22px;left:42px;animation-delay:0s;"></span>
+        <span class="snow-dot" style="top:38px;right:36px;animation-delay:0.8s;"></span>
+        <span class="snow-dot" style="bottom:48px;left:28px;animation-delay:1.5s;"></span>
+        <span class="snow-dot" style="bottom:32px;right:48px;animation-delay:2.1s;"></span>
+
+        <!-- Clean Hostel Delivery SVG Scene -->
+        <svg width="136" height="136" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="70" cy="116" rx="48" ry="10" fill="#a7f3d0"/>
+          <rect x="44" y="42" width="52" height="68" rx="12" fill="#064e3b"/>
+          <rect x="52" y="50" width="36" height="44" rx="7" fill="#ecfdf5"/>
+          <circle cx="70" cy="66" r="11" fill="#10b981"/>
+          <path d="M65 66l3.5 3.5L76 62" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="57" y="83" width="26" height="5" rx="2.5" fill="#059669"/>
+          <circle cx="99" cy="43" r="14" fill="#fbbf24"/>
+          <path d="M99 36v14M92 43h14" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="28" y="88" width="22" height="22" rx="6" fill="#059669"/>
+          <path d="M35 88v22M28 99h22" stroke="#d1fae5" stroke-width="2.2"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="brand-foot">
+      <div>Instant phone login • No OTP needed</div>
+      <div>Syncs orders, wishlist &amp; room details across devices</div>
+    </div>
   </div>
 
-  <div class="err-msg" id="loginErrMsg"></div>
+  <!-- DARK PINE / EMERALD FORM HALF -->
+  <div class="half-panel form-panel on-right" id="formPanel">
+    <!-- STATE A: LOGIN -->
+    <div id="loginView">
+      <h1 class="form-heading">Login</h1>
+      <p class="form-caption">Enter your 10-digit mobile number to continue</p>
 
-  <button type="button" class="submit-btn" id="loginSubmitBtn" onclick="submitPhoneLogin()">Continue</button>
+      <label class="field-label" for="loginPhoneInput">Mobile Number</label>
+      <input type="tel" id="loginPhoneInput" class="pill-input" maxlength="10" inputmode="numeric" placeholder="Enter 10-digit mobile number" autofocus>
 
-  <div class="welcome-box" id="welcomeBox"></div>
+      <div class="form-err" id="loginErr"></div>
+      <button type="button" class="cta-btn" id="loginBtn" onclick="handleLoginSubmit()">Login</button>
 
-  <a href="index.html?nav=1" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Store</a>
+      <div class="welcome-banner" id="loginWelcome"></div>
+
+      <div class="switch-row">
+        Don't have a saved profile?
+        <button type="button" class="switch-link" onclick="switchAuthMode('register', event)">Register here</button>
+      </div>
+    </div>
+
+    <!-- STATE B: REGISTER -->
+    <div id="registerView" style="display:none;">
+      <h1 class="form-heading">Register</h1>
+      <p class="form-caption">Create your hostel profile in seconds</p>
+
+      <label class="field-label" for="regNameInput">Full Name</label>
+      <input type="text" id="regNameInput" class="pill-input" placeholder="Enter your full name">
+
+      <label class="field-label" for="regPhoneInput">Mobile Number</label>
+      <input type="tel" id="regPhoneInput" class="pill-input" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number">
+
+      <label class="field-label" for="regHostelRoomInput">Hostel &amp; Room</label>
+      <input type="text" id="regHostelRoomInput" class="pill-input" placeholder="e.g. Sadbhavna, Room 517">
+
+      <div class="form-err" id="regErr"></div>
+      <button type="button" class="cta-btn" id="regBtn" onclick="handleRegisterSubmit()">Create account</button>
+
+      <div class="welcome-banner" id="regWelcome"></div>
+
+      <div class="switch-row">
+        Already have an account?
+        <button type="button" class="switch-link" onclick="switchAuthMode('login', event)">Log in</button>
+      </div>
+    </div>
+
+    <div class="form-foot">
+      <a href="terms.html">Terms of Service</a> &nbsp;•&nbsp;
+      <a href="index.html?nav=1">Back to Store</a>
+      <div>10 AM – 3 AM Hostel Delivery • Sadbhavna Mart</div>
+    </div>
+  </div>
 </div>
 
 <script>
-const inp = document.getElementById("loginPhoneInput");
-inp.addEventListener("keydown", function (e) {
-  if (e.key === "Enter") submitPhoneLogin();
-});
+const ROW_COUNT = 22;
+const liquidLayer = document.getElementById("liquidLayer");
+const liquidRows = [];
+let currentMode = "login";
+let isAnimating = false;
 
-window.addEventListener("DOMContentLoaded", function () {
-  const existing = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
-  if (existing) inp.value = existing;
-});
+// Build staggered liquid rows
+(function initLiquidRows() {
+  const rowHeightPct = 100 / ROW_COUNT;
+  for (let i = 0; i < ROW_COUNT; i++) {
+    const row = document.createElement("div");
+    row.className = "liquid-row";
+    row.style.top = (i * rowHeightPct) + "%";
+    row.style.height = (rowHeightPct + 0.6) + "%";
+    // Subtle organic S-curve at rest on left
+    const wave = Math.sin((i / (ROW_COUNT - 1)) * Math.PI * 1.4) * 3.2;
+    row.style.transform = `translateX(${wave - 2}%)`;
+    row.style.width = "52%";
+    liquidLayer.appendChild(row);
+    liquidRows.push(row);
+  }
+})();
 
-async function submitPhoneLogin() {
-  const errEl = document.getElementById("loginErrMsg");
-  const btn = document.getElementById("loginSubmitBtn");
-  const welcomeBox = document.getElementById("welcomeBox");
-  const digits = String(inp.value || "").replace(/\D/g, "");
-  const phone = digits.length >= 10 ? digits.slice(-10) : digits;
+// Exact rowOffsets() sine-wave algorithm from the reel
+function rowOffsets() {
+  const a = Math.random() * Math.PI * 2;
+  const b = Math.random() * Math.PI * 2;
+  const raw = liquidRows.map((_, i) => 0.65 * Math.sin(a + i * 0.62) + 0.35 * Math.sin(b + i * 1.45));
+  const lo = Math.min(...raw);
+  const hi = Math.max(...raw);
+  return raw.map(v => (hi === lo ? 0.5 : (v - lo) / (hi - lo)));
+}
+
+function spawnRipple(ev) {
+  if (!ev || typeof ev.clientX !== "number") return;
+  const r = document.createElement("div");
+  r.className = "click-ripple";
+  r.style.left = ev.clientX + "px";
+  r.style.top = ev.clientY + "px";
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 460);
+}
+
+function switchAuthMode(targetMode, ev) {
+  if (isAnimating || targetMode === currentMode) return;
+  spawnRipple(ev);
+  isAnimating = true;
+  currentMode = targetMode;
+
+  const brandPanel = document.getElementById("brandPanel");
+  const formPanel = document.getElementById("formPanel");
+  const loginView = document.getElementById("loginView");
+  const registerView = document.getElementById("registerView");
+
+  // Fade out both panels during liquid sweep
+  brandPanel.classList.add("hidden-state");
+  formPanel.classList.add("hidden-state");
+
+  const offsets = rowOffsets();
+  const goingRight = targetMode === "register";
+
+  liquidRows.forEach((row, i) => {
+    const delay = Math.round(offsets[i] * 260);
+    const wave = Math.sin((i / (ROW_COUNT - 1)) * Math.PI * 1.4) * 3.2;
+    row.style.transition = `transform 540ms cubic-bezier(0.65, 0, 0.35, 1) ${delay}ms`;
+    if (goingRight) {
+      row.style.transform = `translateX(${96 - wave}%)`;
+    } else {
+      row.style.transform = `translateX(${wave - 2}%)`;
+    }
+  });
+
+  setTimeout(function () {
+    if (goingRight) {
+      brandPanel.classList.remove("on-left");
+      brandPanel.classList.add("on-right");
+      formPanel.classList.remove("on-right");
+      formPanel.classList.add("on-left");
+      loginView.style.display = "none";
+      registerView.style.display = "block";
+    } else {
+      brandPanel.classList.remove("on-right");
+      brandPanel.classList.add("on-left");
+      formPanel.classList.remove("on-left");
+      formPanel.classList.add("on-right");
+      registerView.style.display = "none";
+      loginView.style.display = "block";
+    }
+  }, 340);
+
+  setTimeout(function () {
+    brandPanel.classList.remove("hidden-state");
+    formPanel.classList.remove("hidden-state");
+    isAnimating = false;
+  }, 620);
+}
+
+function normalizePhone10(val) {
+  const d = String(val || "").replace(/\D/g, "");
+  return d.length >= 10 ? d.slice(-10) : d;
+}
+
+async function handleLoginSubmit() {
+  const inp = document.getElementById("loginPhoneInput");
+  const errEl = document.getElementById("loginErr");
+  const btn = document.getElementById("loginBtn");
+  const banner = document.getElementById("loginWelcome");
+  const phone = normalizePhone10(inp.value);
 
   if (phone.length !== 10) {
     errEl.textContent = "Please enter a valid 10-digit mobile number.";
@@ -229,20 +590,77 @@ async function submitPhoneLogin() {
   btn.disabled = true;
   btn.textContent = "Signing in...";
 
-  const result = await window.SadbhavnaAuth.loginWithPhone(phone);
-  const label = (result.user && result.user.name) ? result.user.name : phone;
+  const res = await window.SadbhavnaAuth.loginWithPhone(phone);
+  const label = (res.user && res.user.name) ? res.user.name : phone;
 
-  welcomeBox.style.display = "block";
-  welcomeBox.textContent = result.returning
+  banner.style.display = "block";
+  banner.textContent = res.returning
     ? "👋 Welcome back, " + label + "! Syncing your account..."
     : "✅ Signed in with " + phone + "! Redirecting...";
 
-  const params = new URLSearchParams(window.location.search);
-  const next = params.get("next") || "index.html?nav=1";
-  setTimeout(function () {
-    window.location.href = next;
-  }, 900);
+  const next = new URLSearchParams(window.location.search).get("next") || "index.html?nav=1";
+  setTimeout(() => { window.location.href = next; }, 900);
 }
+
+async function handleRegisterSubmit() {
+  const name = document.getElementById("regNameInput").value.trim();
+  const phone = normalizePhone10(document.getElementById("regPhoneInput").value);
+  const hostelRoom = document.getElementById("regHostelRoomInput").value.trim();
+  const errEl = document.getElementById("regErr");
+  const btn = document.getElementById("regBtn");
+  const banner = document.getElementById("regWelcome");
+
+  if (!name) {
+    errEl.textContent = "Please enter your full name.";
+    return;
+  }
+  if (phone.length !== 10) {
+    errEl.textContent = "Please enter a valid 10-digit mobile number.";
+    return;
+  }
+
+  errEl.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Creating account...";
+
+  // Parse "Sadbhavna, Room 517" or "517"
+  let hostel = hostelRoom;
+  let room = "";
+  const roomMatch = hostelRoom.match(/(?:room\s*#?\s*)?([0-9a-zA-Z-]+)$/i);
+  if (hostelRoom.includes(",")) {
+    const parts = hostelRoom.split(",");
+    hostel = parts[0].trim();
+    room = parts.slice(1).join(" ").replace(/room/i, "").trim();
+  } else if (roomMatch && /\d/.test(roomMatch[1])) {
+    room = roomMatch[1];
+    hostel = hostelRoom.replace(roomMatch[0], "").replace(/,$/, "").trim() || "Sadbhavna";
+  }
+
+  const res = await window.SadbhavnaAuth.loginWithPhone(phone);
+  const prof = { name, room, hostel, phone };
+  localStorage.setItem("sadbhavna_profile", JSON.stringify(prof));
+  window.SadbhavnaAuth.syncAccountData({ name, room, hostel });
+
+  banner.style.display = "block";
+  banner.textContent = res.returning
+    ? "👋 Welcome back, " + name + "! Account updated."
+    : "✅ Welcome, " + name + "! Account created.";
+
+  const next = new URLSearchParams(window.location.search).get("next") || "index.html?nav=1";
+  setTimeout(() => { window.location.href = next; }, 900);
+}
+
+document.getElementById("loginPhoneInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") handleLoginSubmit();
+});
+document.getElementById("regHostelRoomInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") handleRegisterSubmit();
+});
+
+window.addEventListener("DOMContentLoaded", function () {
+  const existing = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
+  if (existing) document.getElementById("loginPhoneInput").value = existing;
+});
 </script>
 
 </body>
