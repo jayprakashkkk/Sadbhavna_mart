@@ -345,7 +345,7 @@ body{
   50%{transform:translateY(-8px);}
 }
 
-/* Mobile Responsive Layout — Zero Page Scroll + Smooth Keyboard Lift */
+/* Mobile Responsive Layout — Native App Curve + Smooth Viewport Height */
 @media screen and (max-width:767px){
   html,body{
     position:fixed;
@@ -355,65 +355,77 @@ body{
     overflow:hidden;
     padding:0;
     overscroll-behavior:none;
+    background:#041510;
   }
   .auth-card{
     position:fixed;
-    inset:0;
+    top:0;
+    left:0;
+    right:0;
     display:flex;
     flex-direction:column;
     width:100%;
-    height:100%;
-    min-height:100%;
-    max-height:100%;
+    height:100dvh;
+    min-height:0;
+    max-height:100dvh;
     border-radius:0;
     overflow:hidden;
+    transition:height 0.32s cubic-bezier(0.22,1,0.36,1);
   }
   .liquid-layer{display:none;}
   .brand-panel{
     background:#ffffff;
-    padding:calc(16px + env(safe-area-inset-top, 0px)) 16px 12px;
+    padding:calc(18px + env(safe-area-inset-top, 0px)) 20px 20px;
+    border-bottom-left-radius:32px;
+    border-bottom-right-radius:32px;
+    box-shadow:0 12px 30px rgba(0,0,0,0.28);
     flex-shrink:0;
     align-items:center !important;
     text-align:center !important;
-    gap:8px;
-    transition:padding 0.32s cubic-bezier(0.22,1,0.36,1);
+    gap:10px;
+    transition:padding 0.3s cubic-bezier(0.22,1,0.36,1), border-radius 0.3s ease;
   }
   .scene-wrap{
-    margin:6px 0 0;
-    max-height:104px;
+    margin:4px 0 0;
+    max-height:112px;
     overflow:hidden;
-    transition:max-height 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease, transform 0.34s cubic-bezier(0.22,1,0.36,1), margin 0.32s ease;
+    transition:max-height 0.32s cubic-bezier(0.22,1,0.36,1), opacity 0.24s ease, transform 0.32s cubic-bezier(0.22,1,0.36,1), margin 0.3s ease;
   }
-  .scene-circle{width:88px;height:88px;}
-  .scene-circle svg{width:58px;height:58px;}
+  .scene-circle{width:96px;height:96px;}
+  .scene-circle svg{width:62px;height:62px;}
   .brand-foot{display:none;}
   .form-panel{
     flex:1;
     min-height:0;
-    padding:18px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+    padding:16px 22px calc(16px + env(safe-area-inset-bottom, 0px));
     justify-content:center;
     overflow:hidden;
   }
   .form-lift-group{
-    transition:transform 0.36s cubic-bezier(0.22,1,0.36,1);
+    transition:transform 0.32s cubic-bezier(0.22,1,0.36,1);
     will-change:transform;
   }
   body.kb-open .brand-panel{
-    padding:calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
+    padding:calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+    border-bottom-left-radius:22px;
+    border-bottom-right-radius:22px;
   }
   body.kb-open .scene-wrap{
     max-height:0;
     margin:0;
     opacity:0;
-    transform:scale(0.72);
+    transform:scale(0.75);
   }
-  .pill-input{font-size:16px !important;padding:11px 15px;}
-  .form-heading{font-size:25px;margin-bottom:3px;}
-  .form-caption{font-size:12px;margin-bottom:12px;}
-  .field-label{margin:7px 0 4px 8px;}
-  .cta-btn{margin-top:12px;padding:12px 16px;}
-  .switch-row{margin-top:11px;}
-  .form-foot{margin-top:12px;font-size:11px;}
+  body.kb-open .form-foot{
+    display:none;
+  }
+  .pill-input{font-size:16px !important;padding:12px 16px;}
+  .form-heading{font-size:26px;margin-bottom:4px;}
+  .form-caption{font-size:12.5px;margin-bottom:14px;}
+  .field-label{margin:8px 0 5px 8px;}
+  .cta-btn{margin-top:14px;padding:12px 16px;}
+  .switch-row{margin-top:12px;}
+  .form-foot{margin-top:14px;font-size:11px;}
 }
 </style>
 </head>
@@ -711,43 +723,43 @@ window.addEventListener("DOMContentLoaded", function () {
   if (existing) document.getElementById("loginPhoneInput").value = existing;
 });
 
-// Smooth mobile keyboard lift animation without scrolling the page
+// Smooth mobile keyboard resize without scrolling the page
 (function setupMobileKeyboardLift() {
-  const liftGroup = document.getElementById("formLiftGroup");
-  if (!liftGroup) return;
+  const card = document.getElementById("authCard");
+  if (!card) return;
 
-  function updateKeyboardLift() {
+  function updateKeyboardLayout() {
     if (window.innerWidth > 767) {
       document.body.classList.remove("kb-open");
-      liftGroup.style.transform = "";
+      card.style.height = "";
       return;
     }
     const active = document.activeElement;
     const isInputFocused = Boolean(active && active.classList && active.classList.contains("pill-input"));
     const vv = window.visualViewport;
-    const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
+    const visibleH = vv ? vv.height : window.innerHeight;
+    const kbHeight = Math.max(0, window.innerHeight - visibleH);
     const kbActive = kbHeight > 90 || isInputFocused;
 
     document.body.classList.toggle("kb-open", kbActive);
-    if (kbActive) {
-      const liftPx = kbHeight > 90 ? Math.min(kbHeight * 0.44, 155) : 52;
-      liftGroup.style.transform = `translateY(-${Math.round(liftPx)}px)`;
+    if (vv && kbHeight > 90) {
+      card.style.height = Math.round(visibleH) + "px";
     } else {
-      liftGroup.style.transform = "translateY(0)";
+      card.style.height = "";
     }
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
   document.addEventListener("focusin", function (e) {
     if (e.target && e.target.classList && e.target.classList.contains("pill-input")) {
-      setTimeout(updateKeyboardLift, 60);
+      setTimeout(updateKeyboardLayout, 50);
     }
   });
   document.addEventListener("focusout", function () {
-    setTimeout(updateKeyboardLift, 110);
+    setTimeout(updateKeyboardLayout, 110);
   });
   if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", updateKeyboardLift);
+    window.visualViewport.addEventListener("resize", updateKeyboardLayout);
     window.visualViewport.addEventListener("scroll", function () {
       try { window.scrollTo(0, 0); } catch (e) {}
     });
