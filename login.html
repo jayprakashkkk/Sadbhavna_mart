@@ -352,6 +352,118 @@ body{
   50%{transform:translateY(-8px);}
 }
 
+/* Pre-Login App Logo Morph Splash */
+#loginSplash{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 50% 40%, rgba(0,255,153,0.18), transparent 55%), linear-gradient(155deg,#000000 0%,#020617 50%,#042f2e 100%);
+  transition:opacity 0.45s cubic-bezier(0.22,1,0.36,1), transform 0.45s cubic-bezier(0.22,1,0.36,1);
+}
+#loginSplash.hide{
+  opacity:0;
+  transform:scale(1.05);
+  pointer-events:none;
+}
+.ls-stage{
+  position:relative;
+  width:116px;
+  height:116px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:20px;
+}
+.ls-ring{
+  position:absolute;
+  inset:0;
+  border-radius:32px;
+  border:2px solid transparent;
+  border-top-color:#00ff99;
+  border-right-color:#38bdf8;
+  animation:lsSpin 1.1s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+.ls-bolt{
+  position:absolute;
+  font-size:40px;
+  color:#00ff99;
+  text-shadow:0 0 24px rgba(0,255,153,0.75);
+  animation:lsBoltMorph 0.72s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.ls-app-icon{
+  width:92px;
+  height:92px;
+  border-radius:24px;
+  overflow:hidden;
+  border:2px solid rgba(0,255,153,0.55);
+  box-shadow:0 0 36px rgba(0,255,153,0.35), 0 16px 36px rgba(0,0,0,0.6);
+  opacity:0;
+  transform:scale(0.35) rotate(-18deg);
+  animation:lsIconReveal 0.65s cubic-bezier(0.22,1,0.36,1) 0.42s forwards;
+  position:relative;
+}
+.ls-app-icon img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.ls-app-icon::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
+  transform:translateX(-120%);
+  animation:lsShine 0.7s ease 0.78s forwards;
+}
+.ls-title{
+  font-size:26px;
+  font-weight:800;
+  letter-spacing:-0.4px;
+  background:linear-gradient(90deg,#ffffff,#00ff99,#38bdf8);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  opacity:0;
+  transform:translateY(12px);
+  animation:lsTextUp 0.5s cubic-bezier(0.22,1,0.36,1) 0.55s forwards;
+}
+.ls-sub{
+  margin-top:6px;
+  font-size:12.5px;
+  color:#94a3b8;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+  opacity:0;
+  transform:translateY(10px);
+  animation:lsTextUp 0.5s cubic-bezier(0.22,1,0.36,1) 0.68s forwards;
+}
+@keyframes lsSpin{
+  0%{transform:rotate(0deg) scale(0.75);opacity:0.4;}
+  70%{transform:rotate(320deg) scale(1.06);opacity:1;}
+  100%{transform:rotate(360deg) scale(1);opacity:0.25;}
+}
+@keyframes lsBoltMorph{
+  0%{opacity:0;transform:scale(0.4) rotate(-30deg);}
+  45%{opacity:1;transform:scale(1.15) rotate(0deg);}
+  100%{opacity:0;transform:scale(1.6) rotate(24deg);}
+}
+@keyframes lsIconReveal{
+  0%{opacity:0;transform:scale(0.35) rotate(-18deg);}
+  70%{opacity:1;transform:scale(1.07) rotate(2deg);}
+  100%{opacity:1;transform:scale(1) rotate(0deg);}
+}
+@keyframes lsShine{
+  to{transform:translateX(130%);}
+}
+@keyframes lsTextUp{
+  to{opacity:1;transform:translateY(0);}
+}
+
 /* Mobile Responsive Layout — Native 100dvh Zero-Lag */
 @media screen and (max-width:767px){
   html,body{
@@ -464,6 +576,16 @@ body{
 </head>
 
 <body>
+<div id="loginSplash" aria-label="Loading Sadbhavna Mart">
+  <div class="ls-stage">
+    <div class="ls-ring"></div>
+    <div class="ls-bolt"><i class="fa-solid fa-bolt"></i></div>
+    <div class="ls-app-icon"><img src="images/icon-192.png" alt="Sadbhavna Mart"></div>
+  </div>
+  <div class="ls-title">Sadbhavna Mart</div>
+  <div class="ls-sub">Hostel Quick-Commerce</div>
+</div>
+
 <div class="stage-orb one"></div>
 <div class="stage-orb two"></div>
 
@@ -754,6 +876,13 @@ document.getElementById("regHostelRoomInput").addEventListener("keydown", functi
 window.addEventListener("DOMContentLoaded", function () {
   const existing = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
   if (existing) document.getElementById("loginPhoneInput").value = existing;
+  const splash = document.getElementById("loginSplash");
+  if (splash) {
+    setTimeout(function () {
+      splash.classList.add("hide");
+      setTimeout(function () { splash.remove(); }, 460);
+    }, 1350);
+  }
 });
 
 (function setupMobileKeyboardAnim() {
