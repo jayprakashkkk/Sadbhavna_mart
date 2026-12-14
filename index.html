@@ -21,6 +21,7 @@ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable
 <script src="qr.js"></script>
 <script src="i18n.js" defer></script>
 <script src="pwa.js" defer></script>
+<script src="auth.js" defer></script>
 
 <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -1468,6 +1469,10 @@ window.addEventListener("DOMContentLoaded", function () {
 
 <div class="top-icons">
 
+<button type="button" id="headerLoginPill" onclick="if(window.SadbhavnaAuth)SadbhavnaAuth.openLoginModal()" style="border:1px solid rgba(0,255,153,0.35);background:rgba(0,255,153,0.12);color:#00ff99;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;">
+  <i class="fa-solid fa-right-to-bracket"></i> <span>Login</span>
+</button>
+
 <div class="notification-icon"
 onclick="openNotification()">
 
@@ -2407,7 +2412,29 @@ function saveState(){
   localStorage.setItem("sadbhavna_cart", JSON.stringify(cart));
   localStorage.setItem("sadbhavna_favs", JSON.stringify(favourites));
   localStorage.setItem("sadbhavna_notifications", JSON.stringify(notifications));
+  if(window.SadbhavnaAuth && window.SadbhavnaAuth.getPhone()){
+    window.SadbhavnaAuth.syncAccountData({ favs: favourites, cart: cart });
+  }
 }
+
+window.onSadbhavnaAuthChange = function(user){
+  try{ cart = JSON.parse(localStorage.getItem("sadbhavna_cart")) || {}; }catch(e){}
+  try{ favourites = JSON.parse(localStorage.getItem("sadbhavna_favs")) || []; }catch(e){}
+  updateCart();
+  updateFav();
+  syncFavIcons();
+  if(typeof renderOrderAgain === "function") renderOrderAgain();
+  if(user){
+    const nEl = document.getElementById("custName");
+    const rEl = document.getElementById("custRoom");
+    const hEl = document.getElementById("custHostel");
+    const pEl = document.getElementById("custPhone");
+    if(nEl && user.name) nEl.value = user.name;
+    if(rEl && user.room) rEl.value = user.room;
+    if(hEl && user.hostel) hEl.value = user.hostel;
+    if(pEl && user.phone) pEl.value = user.phone;
+  }
+};
 
 function getStock(item){
   return typeof stockMap[item] === "number" ? stockMap[item] : 0;
@@ -3066,6 +3093,9 @@ try{
   });
   localStorage.setItem("orders", JSON.stringify(existingOrders));
   localStorage.setItem("sadbhavna_profile", JSON.stringify({ name, room, hostel, phone }));
+  if(window.SadbhavnaAuth && window.SadbhavnaAuth.getPhone()){
+    window.SadbhavnaAuth.syncAccountData({ name, room, hostel, favs: favourites, cart: {} });
+  }
 }catch(e){}
 
 for(let item in cart){ cart[item] = 0; }

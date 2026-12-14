@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="i18n.js" defer></script>
 <script src="pwa.js" defer></script>
+<script src="auth.js" defer></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 *{
@@ -518,6 +519,17 @@ body{
   <h2 class="section-title i18n" data-en="Account &amp; Store Settings" data-hi="अकाउंट और स्टोर सेटिंग्स">Account &amp; Store Settings</h2>
 
   <div class="options-grid">
+    <div class="option-box" id="authAccountRow" onclick="handleProfileAuthClick()">
+      <div class="option-left">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <div>
+          <div class="option-title" id="authAccountTitle">Phone Login (No OTP)</div>
+          <div class="option-desc" id="authAccountDesc">Login with phone to sync orders &amp; profile across devices</div>
+        </div>
+      </div>
+      <div class="option-right"><span class="count-pill" id="authAccountPill">Login</span><i class="fa-solid fa-angle-right"></i></div>
+    </div>
+
     <div class="option-box" onclick="openProfileModal()">
       <div class="option-left">
         <i class="fa-solid fa-location-dot"></i>
@@ -755,17 +767,63 @@ function closeProfileModal() {
 }
 
 function saveProfile() {
+  const loggedPhone = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
+  const enteredPhone = document.getElementById("profPhone").value.trim();
   const profile = {
     name: document.getElementById("profName").value.trim(),
     room: document.getElementById("profRoom").value.trim(),
     hostel: document.getElementById("profHostel").value.trim(),
-    phone: document.getElementById("profPhone").value.trim()
+    phone: enteredPhone || loggedPhone
   };
   localStorage.setItem("sadbhavna_profile", JSON.stringify(profile));
+  if (window.SadbhavnaAuth && loggedPhone) {
+    window.SadbhavnaAuth.syncAccountData({ name: profile.name, room: profile.room, hostel: profile.hostel });
+  }
   loadStatsAndProfile();
   closeProfileModal();
   showToast("✅ Delivery details saved!");
 }
+
+function renderAuthStatus() {
+  const phone = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : (localStorage.getItem("sadbhavna_user_phone") || "");
+  const title = document.getElementById("authAccountTitle");
+  const desc = document.getElementById("authAccountDesc");
+  const pill = document.getElementById("authAccountPill");
+  if (!title || !desc || !pill) return;
+  if (phone) {
+    title.innerText = "Logged in: " + phone;
+    desc.innerText = "Synced across all devices • Tap to Logout";
+    pill.innerText = "Logout";
+    pill.style.background = "rgba(239,68,68,0.18)";
+    pill.style.color = "#fca5a5";
+  } else {
+    title.innerText = "Phone Login (No OTP)";
+    desc.innerText = "Login with phone to sync orders & profile across devices";
+    pill.innerText = "Login";
+    pill.style.background = "";
+    pill.style.color = "";
+  }
+}
+
+function handleProfileAuthClick() {
+  const phone = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
+  if (phone) {
+    if (confirm("Logout from " + phone + "? (Your data stays safely synced on your number)")) {
+      window.SadbhavnaAuth.logout();
+      renderAuthStatus();
+      loadStatsAndProfile();
+    }
+  } else if (window.SadbhavnaAuth) {
+    window.SadbhavnaAuth.openLoginModal();
+  }
+}
+
+window.onSadbhavnaAuthChange = function () {
+  renderAuthStatus();
+  loadStatsAndProfile();
+};
+
+setTimeout(renderAuthStatus, 100);
 
 function clearSavedData() {
   if (!confirm("Clear saved cart, wishlist, order history, and profile details?")) return;
