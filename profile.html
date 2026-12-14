@@ -809,11 +809,7 @@ function renderAuthStatus() {
 function handleProfileAuthClick() {
   const phone = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
   if (phone) {
-    if (confirm("Sign out from " + phone + "? Your data stays safely synced to your phone number.")) {
-      window.SadbhavnaAuth.logout();
-      renderAuthStatus();
-      loadStatsAndProfile();
-    }
+    window.SadbhavnaAuth.logout();
   } else {
     window.location.href = "login.html?next=" + encodeURIComponent("profile.html");
   }

@@ -345,50 +345,75 @@ body{
   50%{transform:translateY(-8px);}
 }
 
-/* Mobile Responsive Layout — Zero Scroll Lock (100dvh) */
+/* Mobile Responsive Layout — Zero Page Scroll + Smooth Keyboard Lift */
 @media screen and (max-width:767px){
   html,body{
-    height:100dvh;
-    max-height:100dvh;
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
     overflow:hidden;
     padding:0;
+    overscroll-behavior:none;
   }
   .auth-card{
+    position:fixed;
+    inset:0;
     display:flex;
     flex-direction:column;
-    height:100dvh;
-    min-height:100dvh;
-    max-height:100dvh;
+    width:100%;
+    height:100%;
+    min-height:100%;
+    max-height:100%;
     border-radius:0;
     overflow:hidden;
   }
   .liquid-layer{display:none;}
   .brand-panel{
     background:#ffffff;
-    padding:12px 16px 10px;
+    padding:calc(16px + env(safe-area-inset-top, 0px)) 16px 12px;
     flex-shrink:0;
     align-items:center !important;
     text-align:center !important;
-    gap:6px;
+    gap:8px;
+    transition:padding 0.32s cubic-bezier(0.22,1,0.36,1);
   }
-  .scene-wrap{margin:4px 0 0;}
-  .scene-circle{width:84px;height:84px;}
-  .scene-circle svg{width:56px;height:56px;}
+  .scene-wrap{
+    margin:6px 0 0;
+    max-height:104px;
+    overflow:hidden;
+    transition:max-height 0.34s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease, transform 0.34s cubic-bezier(0.22,1,0.36,1), margin 0.32s ease;
+  }
+  .scene-circle{width:88px;height:88px;}
+  .scene-circle svg{width:58px;height:58px;}
   .brand-foot{display:none;}
   .form-panel{
     flex:1;
     min-height:0;
-    padding:14px 20px 16px;
+    padding:18px 20px calc(18px + env(safe-area-inset-bottom, 0px));
     justify-content:center;
     overflow:hidden;
   }
-  .pill-input{font-size:16px !important;padding:10px 14px;}
-  .form-heading{font-size:24px;margin-bottom:2px;}
-  .form-caption{font-size:12px;margin-bottom:10px;}
-  .field-label{margin:6px 0 4px 8px;}
-  .cta-btn{margin-top:12px;padding:11px 16px;}
-  .switch-row{margin-top:10px;}
-  .form-foot{margin-top:10px;font-size:11px;}
+  .form-lift-group{
+    transition:transform 0.36s cubic-bezier(0.22,1,0.36,1);
+    will-change:transform;
+  }
+  body.kb-open .brand-panel{
+    padding:calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
+  }
+  body.kb-open .scene-wrap{
+    max-height:0;
+    margin:0;
+    opacity:0;
+    transform:scale(0.72);
+  }
+  .pill-input{font-size:16px !important;padding:11px 15px;}
+  .form-heading{font-size:25px;margin-bottom:3px;}
+  .form-caption{font-size:12px;margin-bottom:12px;}
+  .field-label{margin:7px 0 4px 8px;}
+  .cta-btn{margin-top:12px;padding:12px 16px;}
+  .switch-row{margin-top:11px;}
+  .form-foot{margin-top:12px;font-size:11px;}
 }
 </style>
 </head>
@@ -442,13 +467,14 @@ body{
 
   <!-- DARK PINE / EMERALD FORM HALF -->
   <div class="half-panel form-panel on-right" id="formPanel">
+    <div class="form-lift-group" id="formLiftGroup">
     <!-- STATE A: LOGIN -->
     <div id="loginView">
       <h1 class="form-heading">Login</h1>
       <p class="form-caption">Enter your 10-digit mobile number to continue</p>
 
       <label class="field-label" for="loginPhoneInput">Mobile Number</label>
-      <input type="tel" id="loginPhoneInput" class="pill-input" maxlength="10" inputmode="numeric" placeholder="Enter 10-digit mobile number" autofocus>
+      <input type="tel" id="loginPhoneInput" class="pill-input" maxlength="10" inputmode="numeric" placeholder="Enter 10-digit mobile number">
 
       <div class="form-err" id="loginErr"></div>
       <button type="button" class="cta-btn" id="loginBtn" onclick="handleLoginSubmit()">Login</button>
@@ -489,6 +515,7 @@ body{
     <div class="form-foot">
       <a href="terms.html">Terms of Service</a>
       <div>10 AM – 3 AM Hostel Delivery • Sadbhavna Mart</div>
+    </div>
     </div>
   </div>
 </div>
@@ -683,6 +710,49 @@ window.addEventListener("DOMContentLoaded", function () {
   const existing = window.SadbhavnaAuth ? window.SadbhavnaAuth.getPhone() : "";
   if (existing) document.getElementById("loginPhoneInput").value = existing;
 });
+
+// Smooth mobile keyboard lift animation without scrolling the page
+(function setupMobileKeyboardLift() {
+  const liftGroup = document.getElementById("formLiftGroup");
+  if (!liftGroup) return;
+
+  function updateKeyboardLift() {
+    if (window.innerWidth > 767) {
+      document.body.classList.remove("kb-open");
+      liftGroup.style.transform = "";
+      return;
+    }
+    const active = document.activeElement;
+    const isInputFocused = Boolean(active && active.classList && active.classList.contains("pill-input"));
+    const vv = window.visualViewport;
+    const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
+    const kbActive = kbHeight > 90 || isInputFocused;
+
+    document.body.classList.toggle("kb-open", kbActive);
+    if (kbActive) {
+      const liftPx = kbHeight > 90 ? Math.min(kbHeight * 0.44, 155) : 52;
+      liftGroup.style.transform = `translateY(-${Math.round(liftPx)}px)`;
+    } else {
+      liftGroup.style.transform = "translateY(0)";
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  document.addEventListener("focusin", function (e) {
+    if (e.target && e.target.classList && e.target.classList.contains("pill-input")) {
+      setTimeout(updateKeyboardLift, 60);
+    }
+  });
+  document.addEventListener("focusout", function () {
+    setTimeout(updateKeyboardLift, 110);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateKeyboardLift);
+    window.visualViewport.addEventListener("scroll", function () {
+      try { window.scrollTo(0, 0); } catch (e) {}
+    });
+  }
+})();
 </script>
 
 </body>
