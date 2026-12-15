@@ -48,16 +48,16 @@
   },
   "7518287555": {
     "phone": "7518287555",
-    "name": "",
-    "room": "",
-    "hostel": "",
+    "name": "Vikas",
+    "room": "01",
+    "hostel": "Pg",
     "favs": [],
     "cart": {
       "Parle G": 0,
       "Tedhe Medhe": 0,
       "Kurkure": 0,
       "Cup Maggi": 0,
-      "Bourbon": 1,
+      "Bourbon": 0,
       "Maggi Double Masala": 0,
       "Milk": 0,
       "Nescafe Coffee": 0,
@@ -82,6 +82,6 @@
       "Practical File (140p)": 0,
       "Practical File (Hardcover)": 0
     },
-    "updatedAt": 1797344353436
+    "updatedAt": 1797344389724
   }
 }
