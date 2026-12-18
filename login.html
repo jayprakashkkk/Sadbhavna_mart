@@ -276,6 +276,13 @@ body{
 .cta-btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
 .cta-btn:active{transform:scale(0.98);}
 .cta-btn:disabled{opacity:0.65;cursor:wait;}
+.sa-spinner{
+  display:inline-block;width:15px;height:15px;
+  border:2.2px solid currentColor;border-right-color:transparent;
+  border-radius:50%;animation:saSpin 0.65s linear infinite;
+  vertical-align:-2px;margin-right:6px;
+}
+@keyframes saSpin{to{transform:rotate(360deg);}}
 
 .switch-row{
   margin-top:16px;
@@ -804,7 +811,7 @@ async function handleLoginSubmit() {
 
   errEl.textContent = "";
   btn.disabled = true;
-  btn.textContent = "Signing in...";
+  btn.innerHTML = '<span class="sa-spinner"></span> Signing in...';
 
   const res = await window.SadbhavnaAuth.loginWithPhone(phone);
   const label = (res.user && res.user.name) ? res.user.name : phone;
@@ -837,7 +844,7 @@ async function handleRegisterSubmit() {
 
   errEl.textContent = "";
   btn.disabled = true;
-  btn.textContent = "Creating account...";
+  btn.innerHTML = '<span class="sa-spinner"></span> Creating account...';
 
   // Parse "Sadbhavna, Room 517" or "517"
   let hostel = hostelRoom;

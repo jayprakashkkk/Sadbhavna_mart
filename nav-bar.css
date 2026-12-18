@@ -173,6 +173,52 @@ body .bottom-nav .nav-item.active span {
   }
 }
 
+/* Shared Shimmer Skeleton & Crisp Spinner Utilities */
+.sa-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-radius: 10px;
+}
+.sa-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 153, 0.14), rgba(255, 255, 255, 0.1), transparent);
+  animation: saShimmer 1.3s infinite;
+}
+@keyframes saShimmer {
+  100% { transform: translateX(100%); }
+}
+.sa-skel-card {
+  border-radius: 16px;
+  padding: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.sa-skel-line {
+  height: 13px;
+  border-radius: 999px;
+}
+.sa-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2.2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: saSpin 0.65s linear infinite;
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+@keyframes saSpin {
+  to { transform: rotate(360deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body .bottom-nav .nav-slider,
   body .bottom-nav .nav-item,

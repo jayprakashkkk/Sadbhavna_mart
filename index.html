@@ -1799,6 +1799,7 @@ Online
 </div>
 
 <button class="order-btn"
+id="confirmOrderBtn"
 data-i18n="confirmOrder"
 onclick="finalPlaceOrder()">
 
@@ -2416,6 +2417,12 @@ function clampCartToStock(){
 }
 
 async function loadStock(){
+  document.querySelectorAll(".menu .card").forEach(function(c){
+    const m = c.querySelector(".stock-msg");
+    if(m && !m.innerText.trim()){
+      m.innerHTML = '<span class="sa-skeleton sa-skel-line" style="display:inline-block;width:72px;height:11px;vertical-align:middle;"></span>';
+    }
+  });
   try{
     if(!localStorage.getItem("sadbhavna_stock_schema_v2")){
       localStorage.removeItem("sadbhavna_local_stock");
@@ -2881,6 +2888,12 @@ billItemLines +=
 
 }
 
+const confirmBtn = document.getElementById("confirmOrderBtn");
+if(confirmBtn){
+  confirmBtn.disabled = true;
+  confirmBtn.innerHTML = '<span class="sa-spinner"></span> Placing Order...';
+}
+
 let orderText =
 "🍟 *Sadbhavna Mart Order*\n\n" +
 "Order ID: " + orderId + "\n" +
@@ -2971,6 +2984,10 @@ updateCart();
 renderStockUI();
 closeOrderForm();
 closeCart();
+if(confirmBtn){
+  confirmBtn.disabled = false;
+  confirmBtn.innerText = window.SadbhavnaI18n ? window.SadbhavnaI18n.t("confirmOrder") : "Confirm Order";
+}
 
 openReceipt({
   id: orderId,

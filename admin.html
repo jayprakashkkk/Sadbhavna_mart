@@ -671,6 +671,13 @@ body{
 @keyframes shakeBox{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}50%{transform:translateX(8px);}75%{transform:translateX(-5px);}}
 @keyframes v11PanelIn{from{opacity:0;transform:translateY(10px) scale(0.99);}to{opacity:1;transform:translateY(0) scale(1);}}
 @keyframes v11LabelIn{from{opacity:0;transform:rotate(-90deg) translateX(-10px);}to{opacity:1;transform:rotate(-90deg) translateX(0);}}
+.sa-skeleton{position:relative;overflow:hidden;background:rgba(255,255,255,0.07)!important;border-radius:10px;}
+.sa-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(0,255,153,0.14),rgba(255,255,255,0.1),transparent);animation:saShimmer 1.3s infinite;}
+@keyframes saShimmer{100%{transform:translateX(100%);}}
+.sa-skel-card{border-radius:14px;padding:14px;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:9px;}
+.sa-skel-line{height:13px;border-radius:999px;}
+.sa-spinner{display:inline-block;width:14px;height:14px;border:2.2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:saSpin 0.65s linear infinite;vertical-align:-2px;margin-right:6px;}
+@keyframes saSpin{to{transform:rotate(360deg);}}
 
 /* =========================================================
    SIDEBAR V11 (BURGUNDY + CONNECTED WHITE ACTION RAIL)
@@ -2000,7 +2007,7 @@ async function saveAndPublishLive(commitMessage, isAutoTrigger = false) {
 
   const pushBtn = document.getElementById("masterPushBtn");
   const lbl = document.getElementById("syncStateLabel");
-  if (pushBtn) { pushBtn.disabled = true; pushBtn.innerText = "⏳ Pushing..."; }
+  if (pushBtn) { pushBtn.disabled = true; pushBtn.innerHTML = '<span class="sa-spinner"></span> Pushing...'; }
   if (lbl) { lbl.className = "sync-state-label dirty"; lbl.innerText = "🚀 Pushing update to GitHub → Cloudflare..."; }
 
   try {
@@ -2503,7 +2510,16 @@ function closeAdminOrderDetails() {
 
 async function renderRecentOrders(useCache) {
   let orders = liveOrdersCache;
+  const box = document.getElementById("ordersMiniList");
   if (!useCache || !orders.length) {
+    if (box) {
+      box.innerHTML = Array.from({ length: 3 }, () => `
+        <div class="sa-skel-card">
+          <div class="sa-skeleton sa-skel-line" style="width:45%;"></div>
+          <div class="sa-skeleton sa-skel-line" style="width:72%;height:11px;"></div>
+        </div>
+      `).join("");
+    }
     orders = [];
     let gotRemote = false;
     try {
@@ -2534,7 +2550,6 @@ async function renderRecentOrders(useCache) {
     ? orders.filter(o => [o.id, o.name, o.phone, o.room, o.hostel, o.items].some(v => String(v || "").toLowerCase().includes(q)))
     : orders;
 
-  const box = document.getElementById("ordersMiniList");
   const sumBox = document.getElementById("adminOrdersSummary");
   if (sumBox) {
     const uniqPhones = new Set(orders.map(o => {
@@ -2646,6 +2661,15 @@ function getItemPrice(name) {
 }
 
 async function loadStockForAdmin() {
+  const grid = document.getElementById("stockGrid");
+  if (grid && !Object.keys(stockData).length) {
+    grid.innerHTML = Array.from({ length: 6 }, () => `
+      <div class="sa-skel-card">
+        <div class="sa-skeleton sa-skel-line" style="width:55%;"></div>
+        <div class="sa-skeleton sa-skel-line" style="width:85%;height:11px;"></div>
+      </div>
+    `).join("");
+  }
   try {
     const res = await fetch("stock.json?t=" + Date.now(), { cache: "no-store" });
     if (res.ok) stockData = await res.json();
